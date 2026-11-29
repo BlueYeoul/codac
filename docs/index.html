@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="description"
+        content="Variable-rate continuous speech compression via probe-free Semi-Markov frame merging and decoder-embedded implicit duration.">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Variable-Rate Continuous Speech Compression via Semi-Markov Merging</title>
+
+  <link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      }
+    };
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+
+  <style>
+    /* Restrained monochrome + single steel-blue (#2b6cb0) palette matching scalable-ebm */
+    body { font-family: 'Noto Sans', sans-serif; color: #363636; background: #ffffff; }
+    h1, h2, h3, h4, .title, .publication-title, .publication-authors, .teaser {
+      font-family: 'Google Sans', 'Noto Sans', sans-serif;
+    }
+    .publication-title { line-height: 1.2 !important; font-weight: 700 !important; color: #1a202c; }
+    .publication-authors { color: #555; margin-top: 0.35rem; }
+    .link-block a { margin: 4px 3px; }
+    .figure-caption { font-size: 0.92rem; color: #555; margin-top: 0.65rem; text-align: justify; line-height: 1.55; }
+    .figure-caption b { color: #222; }
+
+    /* TL;DR */
+    .tldr {
+      text-align: left;
+      background: #f4f7fb;
+      border-left: 3.5px solid #2b6cb0;
+      border-radius: 6px;
+      padding: 0.9rem 1.1rem;
+      margin-bottom: 1.4rem;
+      font-size: 1.04rem;
+      line-height: 1.55;
+      color: #2d3748;
+    }
+    .tldr-label { font-family: 'Google Sans', sans-serif; font-weight: 700; color: #2b6cb0; margin-right: 0.4rem; }
+
+    .teaser .hero-body { padding-top: 0; padding-bottom: 1.2rem; }
+
+    /* Collapsible Abstract */
+    .abstract-box { text-align: left; border: 1px solid #dbdbdb; border-radius: 8px; background: #fff; }
+    .abstract-box summary {
+      list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: center;
+      gap: 0.55rem; padding: 0.85rem 1.2rem; user-select: none; position: relative;
+    }
+    .abstract-box summary::-webkit-details-marker { display: none; }
+    .abstract-box summary::before { content: '\25B8'; font-size: 1.05rem; color: #2b6cb0; transition: transform 0.2s; }
+    .abstract-box[open] summary::before { transform: rotate(90deg); }
+    .abstract-box summary .title { margin: 0; }
+    .abstract-box summary:hover { background: #f8fafc; border-radius: 8px; }
+    .abstract-hint { position: absolute; right: 1.2rem; font-size: 0.83rem; color: #888; }
+    .abstract-box[open] .abstract-hint { display: none; }
+    .abstract-box .content { padding: 0 1.3rem 0.9rem; font-size: 0.96rem; line-height: 1.65; }
+
+    /* Clean panels */
+    .method-box {
+      border: 1px solid #e2e6ec;
+      border-radius: 10px;
+      padding: 1.25rem 1.35rem;
+      background: #fcfdff;
+      margin: 1.2rem 0;
+    }
+    .composer {
+      background: #f7f9fc;
+      border: 1px solid #e2e6ec;
+      border-radius: 10px;
+      padding: 1rem 1.15rem;
+    }
+
+    /* Monochrome + Blue pill toggles */
+    .pill-toggle {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 0.35rem; margin: 0 0 0.75rem;
+    }
+    .pill-toggle button {
+      font-family: 'Google Sans', 'Noto Sans', sans-serif;
+      font-size: 0.85rem; font-weight: 600;
+      border: 1px solid #cfd8e3; background: #fff; color: #444;
+      border-radius: 999px; padding: 0.3rem 0.9rem; cursor: pointer;
+    }
+    .pill-toggle button:hover { border-color: #2b6cb0; color: #2b6cb0; }
+    .pill-toggle button[aria-selected="true"] { background: #2b6cb0; border-color: #2b6cb0; color: #fff; }
+
+    /* Figures */
+    .svg-card {
+      background: #fff;
+      border: 1px solid #e2e6ec;
+      border-radius: 8px;
+      padding: 0.65rem 0.75rem;
+    }
+    .svg-card svg, .svg-card img { width: 100%; height: auto; display: block; }
+
+    /* Timeline canvas */
+    .timeline-wrap { background: #fff; border: 1px solid #dde3ec; border-radius: 6px; overflow: hidden; }
+    #mergeCanvas { display: block; width: 100%; height: 196px; cursor: crosshair; }
+    .timeline-bar {
+      margin-top: 0.55rem;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; color: #555;
+      background: #fff; border: 1px solid #e2e6ec; border-radius: 6px; padding: 0.45rem 0.75rem;
+    }
+    .timeline-bar b { color: #1a202c; }
+    .legend-line { display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem; font-size: 0.8rem; color: #555; margin-bottom: 0.5rem; }
+    .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+
+    /* Equations */
+    .eq-box {
+      background: #fff;
+      border: 1px solid #e6eaf0;
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+      margin: 0.85rem 0;
+      overflow-x: auto;
+      text-align: center;
+    }
+
+    /* Interactive merging diagram */
+    #merge-anim text { font-family: 'Google Sans', 'Noto Sans', sans-serif; }
+    #merge-anim .stage-grp { transition: opacity 0.3s ease; }
+    #merge-anim[data-stage="1"] .stage-grp:not([data-s~="1"]),
+    #merge-anim[data-stage="2"] .stage-grp:not([data-s~="2"]),
+    #merge-anim[data-stage="3"] .stage-grp:not([data-s~="3"]),
+    #merge-anim[data-stage="4"] .stage-grp:not([data-s~="4"]) { opacity: 0.2; }
+    .stage-note {
+      background: #fff; border: 1px solid #e2e6ec; border-radius: 6px;
+      padding: 0.65rem 0.9rem; margin-top: 0.65rem; font-size: 0.89rem; color: #444;
+    }
+
+    /* Packet strip */
+    .pkt-bar {
+      display: flex; border-radius: 6px; overflow: hidden; border: 1px solid #cbd5e1;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; font-weight: 500; margin: 0.6rem 0;
+    }
+    .pkt-seg { padding: 8px 10px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* Audio Demos */
+    .demo-row {
+      background: #f8fafc;
+      border: 1px solid #e2e6ec;
+      border-radius: 8px;
+      padding: 1rem 1.15rem;
+      margin-bottom: 1rem;
+    }
+    .demo-head { font-family: 'Google Sans', sans-serif; font-weight: 700; font-size: 0.96rem; color: #222; margin-bottom: 0.3rem; }
+    .demo-quote { font-style: italic; font-size: 0.86rem; color: #666; margin-bottom: 0.75rem; }
+    .audio-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0.7rem; }
+    .audio-card { background: #fff; border: 1px solid #dde3ec; border-radius: 6px; padding: 0.65rem 0.75rem; }
+    .audio-card.highlight { border-color: #2b6cb0; background: #f4f7fb; }
+    .audio-name { font-family: 'Google Sans', sans-serif; font-size: 0.86rem; font-weight: 700; color: #222; }
+    .audio-meta { font-family: 'JetBrains Mono', monospace; font-size: 0.73rem; color: #666; margin: 2px 0 6px; }
+    audio { width: 100%; height: 32px; }
+
+    /* Tables */
+    .table-box { overflow-x: auto; border: 1px solid #e2e6ec; border-radius: 8px; background: #fff; margin: 0.75rem 0 1.25rem; }
+    .table-box table { width: 100%; margin-bottom: 0; font-size: 0.87rem; }
+    .table-box th { background: #f5f7fa; color: #222; font-family: 'Google Sans', sans-serif; font-weight: 700; white-space: nowrap; }
+    .table-box td { white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .table-box tr.is-auto td { background: #f4f7fb; font-weight: 600; }
+
+    /* Code */
+    pre.code-block {
+      background: #f7f8fa; border: 1px solid #e2e6ec; border-radius: 6px;
+      padding: 0.9rem 1.05rem; font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem; line-height: 1.55; color: #24292f; overflow-x: auto;
+    }
+    code { font-family: 'JetBrains Mono', monospace; font-size: 0.86em; background: #f1f5f9; padding: 1px 4px; border-radius: 4px; color: #1e293b; }
+    pre.code-block code { background: none; padding: 0; }
+
+    .section-alt { background: #fafafa; border-top: 1px solid #eeeeee; border-bottom: 1px solid #eeeeee; }
+    .footer { background: #fafafa; border-top: 1px solid #eaeaea; padding: 2.2rem 1.5rem; font-size: 0.88rem; color: #666; }
+  </style>
+</head>
+<body>
+
+<!-- ==================== HERO ==================== -->
+<section class="hero">
+  <div class="hero-body" style="padding-bottom: 1.25rem;">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered">
+        <div class="column has-text-centered">
+          <h1 class="title is-1 publication-title">
+            Variable-Rate Continuous Speech Compression via Semi-Markov Merging and Implicit Duration
+          </h1>
+          <div class="is-size-5 publication-authors">
+            <span class="author-block">JangSan Speech Compression Research</span>
+          </div>
+
+          <div class="column has-text-centered" style="padding-top: 0.8rem;">
+            <div class="publication-links">
+              <span class="link-block">
+                <a href="#method" class="button is-normal is-rounded is-dark">
+                  <span class="icon"><i class="fas fa-compress-alt"></i></span>
+                  <span>Compression Method</span>
+                </a>
+              </span>
+              <span class="link-block">
+                <a href="#demos" class="button is-normal is-rounded is-dark">
+                  <span class="icon"><i class="fas fa-headphones"></i></span>
+                  <span>Audio Samples</span>
+                </a>
+              </span>
+              <span class="link-block">
+                <a href="#results" class="button is-normal is-rounded is-dark">
+                  <span class="icon"><i class="fas fa-chart-line"></i></span>
+                  <span>Results</span>
+                </a>
+              </span>
+              <span class="link-block">
+                <a href="#usage" class="button is-normal is-rounded is-dark">
+                  <span class="icon"><i class="fas fa-terminal"></i></span>
+                  <span>Usage</span>
+                </a>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== TEASER ==================== -->
+<section class="hero teaser">
+  <div class="container is-max-desktop">
+    <div class="hero-body">
+      <div class="tldr">
+        <span class="tldr-label">TL;DR</span>
+        We compress 16 kHz speech into a variable-rate continuous token stream (<b>12.5–50 tok/s</b>) by globally
+        merging redundant 20 ms frames via <b>Semi-Markov dynamic programming</b> and predicting span durations
+        implicitly inside the decoder—requiring <b>no quantization</b>, <b>zero duration bits on the wire</b>, and
+        <b>only the canonical 2-term DAC/Vocos objective</b>.
+      </div>
+
+      <!-- Minimal Interactive Compression Timeline -->
+      <div class="composer">
+        <div class="pill-toggle">
+          <button id="btnPlayV4" type="button" aria-selected="true"><i class="fas fa-play"></i>&nbsp; Compressed (27.51 tok/s)</button>
+          <button id="btnPlaySrc" type="button" aria-selected="false"><i class="fas fa-play"></i>&nbsp; Original (16 kHz)</button>
+          <button id="btnPause" type="button" aria-selected="false"><i class="fas fa-pause"></i>&nbsp; Pause</button>
+          <button id="btnZoomFull" type="button" aria-selected="true">Full (0–13.7s)</button>
+          <button id="btnZoomMid" type="button" aria-selected="false">Zoom (0.5–5.0s)</button>
+        </div>
+        <div class="legend-line">
+          <span><i class="swatch" style="background:#cbd5e1"></i>20 ms unmerged (50 Hz · active speech)</span>
+          <span><i class="swatch" style="background:#2b6cb0"></i>80 ms merged (12.5 Hz · pauses &amp; steady segments)</span>
+          <span><i class="swatch" style="background:#1e293b"></i>Source waveform</span>
+        </div>
+        <div class="timeline-wrap">
+          <canvas id="mergeCanvas" width="960" height="196"></canvas>
+        </div>
+        <div class="timeline-bar" id="mergeInspector">
+          <span>Hover to inspect merged spans &middot; Click anywhere on the waveform to seek.</span>
+          <span id="playTimeReadout">0.00s / 13.74s</span>
+        </div>
+        <audio id="expAudioV4" src="./audio/ko_add_v4_auto.mp3" preload="metadata" style="display:none;"></audio>
+        <audio id="expAudioSrc" src="./audio/ko_add_source.mp3" preload="metadata" style="display:none;"></audio>
+      </div>
+
+      <p class="figure-caption">
+        <b>Adaptive Compression on Unseen Speech (13.74s, 687 base frames &rarr; 378 tokens).</b> Redundant pauses and
+        stationary segments are merged into 80 ms spans (blue, 12.5 Hz), while rapid acoustic transitions retain full
+        20 ms resolution (50 Hz). The transmitted packet stores only 64-D <code>float16</code> latents with zero
+        duration bytes; the decoder recovers all 378 span widths implicitly at 100% accuracy.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== COLLAPSIBLE ABSTRACT ==================== -->
+<section class="section" style="padding-top: 0; padding-bottom: 1.5rem;">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-four-fifths">
+        <details class="abstract-box">
+          <summary><span class="title is-4">Abstract</span><span class="abstract-hint">click to expand</span></summary>
+          <div class="content has-text-justified">
+            <p>
+              Standard neural speech codecs represent audio on a uniform, fixed-rate grid (e.g., 50 Hz), allocating
+              the same number of tokens to silent pauses, sustained vowels, and abrupt consonantal transients. We
+              present a continuous variable-rate speech compression architecture (12.5–50 tokens/s) that dynamically
+              merges 1 to 4 consecutive 20 ms frames into single ordered span tokens using global Semi-Markov dynamic
+              programming.
+            </p>
+            <p>
+              Merge costs are computed directly from bottleneck rate–distortion self-consistency—eliminating auxiliary
+              probe networks—and trained end-to-end via GPU-vectorized forward–backward span marginals with a
+              straight-through grid surrogate. To avoid transmitting explicit duration metadata, we embed a lightweight
+              Implicit Duration Module inside the decoder that recovers token durations (99.994–100.0% accuracy) from
+              the continuous latents alone. Trained strictly with the standard 2-term multi-scale Mel + MPD/MRD GAN
+              objective on LibriSpeech 360h and Korean speech, the codec achieves 0.85–0.90 eSTOI, 3.0–3.4 PESQ-WB,
+              positive waveform SNR (+3.7 to +7.8 dB), and raw-audio-level ASR intelligibility across rates down to
+              12.5 tokens/s.
+            </p>
+          </div>
+        </details>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== SECTION 1: INTRODUCTION ==================== -->
+<section class="section" id="intro" style="padding-top: 1rem; padding-bottom: 1.5rem;">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3 has-text-centered">1. Introduction</h2>
+    <div class="content has-text-justified">
+      <p>
+        Human speech has highly non-uniform temporal complexity: plosive bursts and formant transitions evolve within
+        20 ms, whereas inter-word silences and steady vocalic nuclei remain nearly stationary over 80 ms. Compressing
+        speech onto a fixed-rate frame grid forces a rigid trade-off—either wasting sequence length on redundant
+        regions or blurring fast phonetic onsets.
+      </p>
+      <p>
+        We address this with a <b>continuous variable-rate compression scheme</b> that decouples temporal density from
+        a fixed frame clock. Starting from a 50 Hz acoustic representation, our encoder scores all candidate merges of
+        width $w \in \{1, 2, 3, 4\}$ (20–80 ms) by how accurately a merged bottleneck vector reconstructs the unmerged
+        latent sequence, and finds the globally optimal utterance partition via Semi-Markov Viterbi dynamic programming.
+        The resulting stream of 64-D <code>float16</code> continuous latents is transmitted <b>without any duration
+        side-information</b>; a decoder-embedded module infers every span's duration directly from the received tokens
+        and reconstructs the 16 kHz waveform via a dual-resolution iSTFT vocoder.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== SECTION 2: COMPRESSION METHOD ==================== -->
+<section class="section section-alt" id="method">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3 has-text-centered">2. Compression Method</h2>
+
+    <!-- Clean Pipeline Overview SVG -->
+    <div class="svg-card" style="margin-bottom: 0.75rem;">
+      <svg viewBox="0 0 980 185" xmlns="http://www.w3.org/2000/svg" font-family="'Google Sans', 'Noto Sans', sans-serif">
+        <defs>
+          <marker id="arw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/>
+          </marker>
+        </defs>
+        <rect width="980" height="185" fill="#ffffff"/>
+
+        <!-- Box 1: Audio -->
+        <rect x="14" y="48" width="96" height="74" rx="7" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.3"/>
+        <text x="62" y="81" text-anchor="middle" fill="#1e293b" font-size="12" font-weight="700">16 kHz Audio</text>
+        <text x="62" y="99" text-anchor="middle" fill="#64748b" font-size="10">T frames @ 50 Hz</text>
+
+        <!-- Box 2: Encoder -->
+        <rect x="134" y="34" width="160" height="102" rx="7" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.3"/>
+        <text x="214" y="57" text-anchor="middle" fill="#1e293b" font-size="12" font-weight="700">Dual-Path Encoder</text>
+        <text x="214" y="77" text-anchor="middle" fill="#475569" font-size="10">Waveform ResNet (320×)</text>
+        <text x="214" y="93" text-anchor="middle" fill="#475569" font-size="10">+ 100 Hz STFT [log|S|, cplx]</text>
+        <text x="214" y="114" text-anchor="middle" fill="#2b6cb0" font-size="10" font-weight="600">ConvNeXt + RoPE → h ∈ ℝ[T,320]</text>
+
+        <!-- Box 3: Semi-Markov Merger -->
+        <rect x="318" y="34" width="176" height="102" rx="7" fill="#f3f7fd" stroke="#2b6cb0" stroke-width="1.6"/>
+        <text x="406" y="57" text-anchor="middle" fill="#1e3a8a" font-size="12" font-weight="700">Semi-Markov Merger</text>
+        <text x="406" y="77" text-anchor="middle" fill="#334155" font-size="10">Ordered Spans w ∈ {1,2,3,4}</text>
+        <text x="406" y="93" text-anchor="middle" fill="#334155" font-size="10">latent_rd Distortion Scoring</text>
+        <text x="406" y="114" text-anchor="middle" fill="#2b6cb0" font-size="10" font-weight="700">Global Viterbi DP (12.5–50 Hz)</text>
+
+        <!-- Box 4: V4I Bitstream -->
+        <rect x="518" y="48" width="122" height="74" rx="7" fill="#1e293b"/>
+        <text x="579" y="76" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">V4I Bitstream</text>
+        <text x="579" y="93" text-anchor="middle" fill="#cbd5e1" font-size="10">K × 64 fp16 latents</text>
+        <text x="579" y="108" text-anchor="middle" fill="#93c5fd" font-size="9.5" font-weight="600">0 Duration Bytes</text>
+
+        <!-- Box 5: Decoder -->
+        <rect x="664" y="34" width="184" height="102" rx="7" fill="#f3f7fd" stroke="#2b6cb0" stroke-width="1.6"/>
+        <text x="756" y="57" text-anchor="middle" fill="#1e3a8a" font-size="12" font-weight="700">Implicit-Dur Decoder</text>
+        <text x="756" y="77" text-anchor="middle" fill="#2b6cb0" font-size="10" font-weight="600">ImplicitDurationModule → ŵ</text>
+        <text x="756" y="93" text-anchor="middle" fill="#334155" font-size="10">GPU searchsorted + gather</text>
+        <text x="756" y="114" text-anchor="middle" fill="#334155" font-size="10">100 Hz + 500 Hz Dual iSTFT</text>
+
+        <!-- Box 6: Output -->
+        <rect x="872" y="48" width="94" height="74" rx="7" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.3"/>
+        <text x="919" y="81" text-anchor="middle" fill="#1e293b" font-size="12" font-weight="700">Reconstructed</text>
+        <text x="919" y="99" text-anchor="middle" fill="#64748b" font-size="10">16 kHz Audio</text>
+
+        <!-- Arrows -->
+        <line x1="110" y1="85" x2="132" y2="85" stroke="#64748b" stroke-width="1.6" marker-end="url(#arw)"/>
+        <line x1="294" y1="85" x2="316" y2="85" stroke="#64748b" stroke-width="1.6" marker-end="url(#arw)"/>
+        <line x1="494" y1="85" x2="516" y2="85" stroke="#64748b" stroke-width="1.6" marker-end="url(#arw)"/>
+        <line x1="640" y1="85" x2="662" y2="85" stroke="#64748b" stroke-width="1.6" marker-end="url(#arw)"/>
+        <line x1="848" y1="85" x2="870" y2="85" stroke="#64748b" stroke-width="1.6" marker-end="url(#arw)"/>
+
+        <!-- Footer caption inside diagram -->
+        <text x="490" y="164" text-anchor="middle" fill="#64748b" font-size="10.8">
+          Trained end-to-end with canonical 2-term objective:  λ_mel · L_MR-Mel + L_adv(MPD+MRD) + 2 · L_FM + L_dur
+        </text>
+      </svg>
+    </div>
+    <p class="figure-caption" style="margin-bottom: 1.5rem;">
+      <b>Figure 1. Compression Architecture.</b> A dual-path encoder extracts 50 Hz features combining raw waveform
+      structure with 100 Hz log-magnitude and power-compressed complex STFT (no Mel or F0 heuristics). The Semi-Markov
+      merger compresses variable-length spans into 64-D continuous latents (<code>V4I</code>), and the decoder
+      recovers span durations implicitly on GPU before dual-resolution iSTFT synthesis.
+    </p>
+
+    <!-- Interactive 4-Step Merging Diagram (Restrained Monochrome + Blue) -->
+    <div class="method-box">
+      <h3 class="title is-4 has-text-centered" style="margin-bottom:0.8rem;">Step-by-Step Frame Merging Mechanics</h3>
+      <div class="pill-toggle" id="mergeStageToggle">
+        <button data-stage="all" aria-selected="true">Overview</button>
+        <button data-stage="1" aria-selected="false">1. Base Grid (50 Hz)</button>
+        <button data-stage="2" aria-selected="false">2. Ordered Spans (w=1..4)</button>
+        <button data-stage="3" aria-selected="false">3. Rate–Distortion DP</button>
+        <button data-stage="4" aria-selected="false">4. Differentiable Marginals</button>
+      </div>
+
+      <div class="svg-card">
+        <svg id="merge-anim" data-stage="all" viewBox="0 0 960 310" xmlns="http://www.w3.org/2000/svg">
+          <rect width="960" height="310" fill="#ffffff"/>
+
+          <!-- Stage 1 -->
+          <g class="stage-grp" data-s="1 2 3 4">
+            <text x="20" y="22" fill="#222" font-size="12.5" font-weight="700">1. 50 Hz Base Frames (20 ms each)</text>
+            <g font-size="11" font-weight="600">
+              <rect x="20"  y="32" width="104" height="34" rx="5" fill="#f1f5f9" stroke="#475569"/>
+              <text x="72"  y="53" text-anchor="middle" fill="#1e293b">h₀ (onset)</text>
+              <rect x="134" y="32" width="104" height="34" rx="5" fill="#f1f5f9" stroke="#475569"/>
+              <text x="186" y="53" text-anchor="middle" fill="#1e293b">h₁ (burst)</text>
+              <rect x="248" y="32" width="104" height="34" rx="5" fill="#f8fafc" stroke="#94a3b8"/>
+              <text x="300" y="53" text-anchor="middle" fill="#334155">h₂ (vowel)</text>
+              <rect x="362" y="32" width="104" height="34" rx="5" fill="#f8fafc" stroke="#94a3b8"/>
+              <text x="414" y="53" text-anchor="middle" fill="#334155">h₃ (vowel)</text>
+              <rect x="476" y="32" width="104" height="34" rx="5" fill="#edf4fc" stroke="#2b6cb0"/>
+              <text x="528" y="53" text-anchor="middle" fill="#1e3a8a">h₄ (pause)</text>
+              <rect x="590" y="32" width="104" height="34" rx="5" fill="#edf4fc" stroke="#2b6cb0"/>
+              <text x="642" y="53" text-anchor="middle" fill="#1e3a8a">h₅ (pause)</text>
+              <rect x="704" y="32" width="104" height="34" rx="5" fill="#edf4fc" stroke="#2b6cb0"/>
+              <text x="756" y="53" text-anchor="middle" fill="#1e3a8a">h₆ (pause)</text>
+              <rect x="818" y="32" width="104" height="34" rx="5" fill="#edf4fc" stroke="#2b6cb0"/>
+              <text x="870" y="53" text-anchor="middle" fill="#1e3a8a">h₇ (pause)</text>
+            </g>
+          </g>
+
+          <!-- Stage 2 -->
+          <g class="stage-grp" data-s="2 3">
+            <text x="20" y="94" fill="#222" font-size="12.5" font-weight="700">2. Ordered Duration-Aware Span Candidates (w = 1, 2, 3, 4)</text>
+            <rect x="20"  y="104" width="218" height="36" rx="5" fill="#f8fafc" stroke="#cbd5e1"/>
+            <text x="129" y="120" text-anchor="middle" fill="#1e293b" font-size="11" font-weight="700">w = 1 (20 ms · 50 Hz)</text>
+            <text x="129" y="133" text-anchor="middle" fill="#64748b" font-size="9.5">Reference z_ref = Expand₁(q(u¹))</text>
+
+            <rect x="250" y="104" width="216" height="36" rx="5" fill="#f8fafc" stroke="#cbd5e1"/>
+            <text x="358" y="120" text-anchor="middle" fill="#1e293b" font-size="11" font-weight="700">w = 2 (40 ms · 25 Hz)</text>
+            <text x="358" y="133" text-anchor="middle" fill="#64748b" font-size="9.5">Ordered Linear(2D → D) + e_dur[2]</text>
+
+            <rect x="478" y="104" width="216" height="36" rx="5" fill="#f8fafc" stroke="#cbd5e1"/>
+            <text x="586" y="120" text-anchor="middle" fill="#1e293b" font-size="11" font-weight="700">w = 3 (60 ms · 16.7 Hz)</text>
+            <text x="586" y="133" text-anchor="middle" fill="#64748b" font-size="9.5">Ordered Linear(3D → D) + e_dur[3]</text>
+
+            <rect x="706" y="104" width="216" height="36" rx="5" fill="#f3f7fd" stroke="#2b6cb0"/>
+            <text x="814" y="120" text-anchor="middle" fill="#1e3a8a" font-size="11" font-weight="700">w = 4 (80 ms · 12.5 Hz)</text>
+            <text x="814" y="133" text-anchor="middle" fill="#2b6cb0" font-size="9.5">Ordered Linear(4D → D) + e_dur[4]</text>
+          </g>
+
+          <!-- Stage 3 -->
+          <g class="stage-grp" data-s="3">
+            <text x="20" y="168" fill="#222" font-size="12.5" font-weight="700">3. Self-Consistency Scoring S(t, w) = −Σ I_{t+j} ‖z_exp(w) − z_ref‖₁ − τ_merge → Global Viterbi DP</text>
+            <path d="M 24 196 Q 72 178 120 196" fill="none" stroke="#334155" stroke-width="2.6"/>
+            <path d="M 138 196 Q 186 178 234 196" fill="none" stroke="#334155" stroke-width="2.6"/>
+            <path d="M 252 196 Q 358 172 462 196" fill="none" stroke="#64748b" stroke-width="2.4"/>
+            <path d="M 480 196 Q 700 160 918 196" fill="none" stroke="#2b6cb0" stroke-width="3.2"/>
+            <path d="M 24 198 Q 129 220 234 198" fill="none" stroke="#cbd5e1" stroke-width="1.3" stroke-dasharray="4,3"/>
+            <text x="129" y="218" text-anchor="middle" fill="#777" font-size="9.5">merge rejected (C &gt; τ)</text>
+            <text x="700" y="172" text-anchor="middle" fill="#2b6cb0" font-size="10.5" font-weight="700">w = 4 merged (saves 3τ with ≈0 distortion)</text>
+
+            <rect x="20"  y="228" width="104" height="28" rx="5" fill="#334155"/>
+            <text x="72"  y="246" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="600">z₀ (20 ms)</text>
+            <rect x="134" y="228" width="104" height="28" rx="5" fill="#334155"/>
+            <text x="186" y="246" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="600">z₁ (20 ms)</text>
+            <rect x="248" y="228" width="218" height="28" rx="5" fill="#64748b"/>
+            <text x="357" y="246" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="600">z₂ (40 ms · 2× merged)</text>
+            <rect x="476" y="228" width="446" height="28" rx="5" fill="#2b6cb0"/>
+            <text x="699" y="246" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="600">z₃ (80 ms · 4× merged · duration inferred implicitly)</text>
+          </g>
+
+          <!-- Stage 4 -->
+          <g class="stage-grp" data-s="4">
+            <rect x="20" y="268" width="902" height="32" rx="6" fill="#f4f7fb" stroke="#2b6cb0" stroke-width="1.3"/>
+            <text x="471" y="288" text-anchor="middle" fill="#1e3a8a" font-size="11" font-weight="700">
+              4. End-to-End Training: GPU Batched Forward–Backward Marginals p(t, w) → Straight-Through Grid G_dec = G_hard + (G̃ − sg[G̃])
+            </text>
+          </g>
+        </svg>
+      </div>
+      <div class="stage-note" id="mergeStageNote">
+        <b>Overview:</b> Click any step above to isolate each stage of the Semi-Markov frame merging mechanism.
+      </div>
+    </div>
+
+    <div class="content has-text-justified" style="margin-top: 1.4rem;">
+      <h3 class="title is-4">2.1 Dual-Path 50 Hz Acoustic Frontend</h3>
+      <p>
+        Before merging, raw 16 kHz audio is encoded into a 50 Hz frame sequence $h \in \mathbb{R}^{T \times D}$
+        ($D=320$, 20 ms hop) by summing two complementary paths: (i) a bias-free strided waveform ResNet (strides
+        $2 \cdot 4 \cdot 5 \cdot 8 = 320\times$) for sub-frame phase and transients, and (ii) a symmetric <b>100 Hz
+        pure STFT</b> ($n_{\mathrm{fft}}=640, \mathrm{hop}=160$) feeding
+        $[\log(|S|+10^{-5}),\, |S|^{0.3}\cos\phi,\, |S|^{0.3}\sin\phi]$ losslessly paired ($2\times 10\text{ ms} \to 20\text{ ms}$)
+        into the 50 Hz trunk. Including explicit $\log|S|$ alongside power-compressed complex phase preserves full
+        0–8 kHz magnitude fidelity without Mel filterbanks or pitch extractors.
+      </p>
+
+      <h3 class="title is-4">2.2 Ordered Span Compression ($w \in \{1,2,3,4\}$)</h3>
+      <p>
+        Simple feature averaging across merged frames erases intra-span temporal order. Instead, for every start frame
+        $t$ and candidate width $w \in \{1,2,3,4\}$, we concatenate the $w$ frames chronologically and apply
+        width-specific projections plus a duration embedding:
+      </p>
+      <div class="eq-box">
+        $$u_{t}^{(w)} = \mathrm{RMSNorm}_w\!\Big(W_{\mathrm{enc}}^{(w)}\,\big[h_t \,\|\, \cdots \,\|\, h_{t+w-1}\big] + e_{\mathrm{dur}}[w]\Big) \in \mathbb{R}^{D}, \qquad
+          z_{t}^{(w)} = 8\tanh\!\left(\frac{\mathrm{proj\_in}(u_{t}^{(w)})}{8}\right) \in (-8, 8)^{64}$$
+      </div>
+      <p>
+        Corresponding width-specific decoder expanders $\mathrm{Expand}_w(\cdot)$ map a single compressed vector
+        $z_t^{(w)}$ back to $w$ chronologically ordered 50 Hz frames with relative position embeddings.
+      </p>
+
+      <h3 class="title is-4">2.3 Self-Consistency Rate–Distortion Merging &amp; Global Viterbi DP</h3>
+      <p>
+        To decide where to merge without any auxiliary probe network, we measure how faithfully each candidate merged
+        span $(t, w)$ reproduces the unmerged 1-frame bottleneck expansion $z_{\mathrm{ref}}$:
+      </p>
+      <div class="eq-box">
+        $$z_{\mathrm{ref}, t} = \mathrm{Expand}_1\!\big(q(u_t^{(1)})\big), \qquad
+          \mathrm{err}(t, w, j) = \frac{1}{D}\left\|\mathrm{Expand}_w\!\big(q(u_t^{(w)})\big)_j - z_{\mathrm{ref},\, t+j}\right\|_1$$
+        $$I_t = 1 + 0.5\,\tanh\!\left(\frac{s(h_t)}{\max_\tau |s(h_\tau)|}\right) \in (0.5, 1.5), \qquad
+          S(t, w) = -\sum_{j=0}^{w-1} I_{t+j}\,\mathrm{err}(t, w, j) - \tau_{\mathrm{merge}}$$
+      </div>
+      <p>
+        Keeping a frame unmerged ($w=1$) yields zero distortion ($\mathrm{err}=0$) and pays one token penalty
+        $\tau_{\mathrm{merge}}$; merging $w$ frames saves $(w-1)\tau_{\mathrm{merge}}$ in rate at the cost of
+        importance-weighted latent distortion. We recover the <b>exact global optimum</b> over the entire utterance in
+        $O(4T)$ time via Semi-Markov Viterbi DP:
+      </p>
+      <div class="eq-box">
+        $$V(0) = 0, \qquad V(e) = \max_{w \in \{1,\dots,\min(4,e)\}}\!\Big[V(e - w) + S(e - w, w)\Big] \qquad (e = 1, \dots, T)$$
+      </div>
+      <p>
+        The same DP formulation directly supports <b>automatic variable-rate compression</b> ($\tau_{\mathrm{merge}}=1.70$,
+        optional 37.5 Hz cap), <b>exact token-budget compression</b> (via $O(T)$-memory divide-and-conquer DP), and
+        <b>minimum-rate 12.5 Hz compression</b> (all 80 ms spans). Under a linear rate penalty $\tau_{\mathrm{merge}}$,
+        the DP naturally adopts a crisp bimodal policy on real speech—allocating 20 ms spans to active speech and
+        compressing pauses directly to 80 ms—maximizing perceptual quality per token.
+      </p>
+
+      <h3 class="title is-4">2.4 End-to-End Differentiable Training</h3>
+      <p>
+        To train the frame-importance weights $I_t$ (<code>span_score</code>) through discrete Viterbi boundaries, we
+        compute exact edge marginal probabilities $p(t, w)$ over all valid utterance partitions in a GPU-vectorized
+        forward–backward log-semiring ($\alpha, \beta$ recursion) and apply a straight-through grid correction:
+      </p>
+      <div class="eq-box">
+        $$p(t, w) = \exp\!\left(\alpha_t + \frac{S(t,w)}{T_{\mathrm{temp}}} + \beta_{t+w} - \log Z\right), \qquad
+          \tilde{G}_{t+j} = \sum_{w=1}^{4} p(t,w)\,\mathrm{Expand}_w\!\big(\mathrm{sg}[q(u_t^{(w)})]\big)_j, \qquad
+          G_{\mathrm{dec}} = G_{\mathrm{hard}} + \big(\tilde{G} - \mathrm{sg}[\tilde{G}]\big)$$
+      </div>
+      <p>
+        Forward synthesis always runs on the exact hard DP path ($G_{\mathrm{dec}} \equiv G_{\mathrm{hard}}$), while
+        backward gradients flow cleanly into <code>span_score</code>.
+      </p>
+
+      <h3 class="title is-4">2.5 Implicit Duration &amp; Zero-Duration <code>V4I</code> Bitstream</h3>
+      <p>
+        Because each compressed latent $z_k \in \mathbb{R}^{64}$ is produced by width-specialized span encoders, it
+        implicitly encodes its span width. We embed an <b><code>ImplicitDurationModule</code></b> (a lightweight
+        <code>ConvNeXt + Sliding-Window RoPE Attention</code> head) directly inside the decoder to predict
+        $\hat{w}_k \in \{1,2,3,4\}$ from the continuous latents alone, then scatter variable-length spans onto the
+        50 Hz grid via pure GPU <code>cumsum + searchsorted + gather</code>. The <code>V4I</code> wire packet thus
+        contains <b>zero duration bytes</b>:
+      </p>
+      <div class="pkt-bar">
+        <div class="pkt-seg" style="width:18%; background:#334155; color:#fff;">Header (12 B)</div>
+        <div class="pkt-seg" style="width:82%; background:#2b6cb0; color:#fff;">float16 Continuous Latents Only (K &times; 64 &times; 2 B &middot; 0 Duration Bytes)</div>
+      </div>
+      <p style="font-size:0.9rem; color:#555;">
+        Supervised with a single structural duration term $\mathcal{L}_{\mathrm{dur}} = \mathrm{CE}(\ell, w) + 0.15\,\mathrm{SmoothL1}(\sum \mathbb{E}[w], T)/T$,
+        implicit duration recovery reaches <b>99.994%–100.000%</b> on held-out Korean and English speech.
+      </p>
+
+      <h3 class="title is-4">2.6 Waveform Synthesis &amp; Clean Training Objective</h3>
+      <p>
+        From the recovered 50 Hz grid, a dual-resolution Vocos decoder upsamples to 100 Hz (<code>n_fft=640, hop=160</code>)
+        plus a zero-bias 500 Hz transient residual iSTFT (<code>n_fft=128, hop=32</code>; keeping its complex bias fixed
+        at zero prevents silence-frame log-mel gradient explosions). The entire 21.97M-parameter model is trained on
+        LibriSpeech <code>train-clean-360</code> (363.6 h) + Korean speech (44.25 m) using strictly the canonical 2-term
+        DAC/Vocos objective plus $\mathcal{L}_{\mathrm{dur}}$:
+      </p>
+      <div class="eq-box">
+        $$\mathcal{L}_G = \lambda_{\mathrm{mel}}\,\mathcal{L}_{\text{6-scale Log-Mel}}\!\big(\log(M_s + 10^{-4})\big) + \mathcal{L}_{\mathrm{adv}}(\mathrm{MPD}+\mathrm{MRD}) + 2\,\mathcal{L}_{\mathrm{FM}} + \mathcal{L}_{\mathrm{dur}}$$
+      </div>
+    </div>
+
+    <div class="svg-card" style="margin-top: 1.3rem;">
+      <img src="./assets/segmentation_viz.svg" alt="Adaptive Segmentation and Spectrogram Reconstruction">
+    </div>
+    <p class="figure-caption">
+      <b>Figure 2. Variable-Rate Segmentation &amp; Reconstruction (FLEURS #1845, 0.5–5.0s).</b> Shaded intervals
+      indicate 80 ms merged spans (12.5 Hz) placed automatically on pauses and steady regions; active phonetic segments
+      remain at 20 ms resolution (50 Hz).
+    </p>
+  </div>
+</section>
+
+<!-- ==================== SECTION 3: AUDIO SAMPLES ==================== -->
+<section class="section" id="demos">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3 has-text-centered">3. Audio Compression Samples</h2>
+    <p class="has-text-centered" style="color:#555; margin-bottom:1.3rem;">
+      All compressed audio clips are decoded directly from serialized <code>V4I</code> wire packets (zero duration
+      bytes) on held-out test recordings.
+    </p>
+
+    <div class="demo-row">
+      <div class="demo-head">English Read Speech &middot; LibriSpeech <code>test-clean</code> (<code>1089-134686-0002</code>, 6.62s)</div>
+      <div class="demo-quote">“AFTER EARLY NIGHTFALL THE YELLOW LAMPS WOULD LIGHT UP HERE AND THERE THE SQUALID QUARTER OF THE BROTHELS”</div>
+      <div class="audio-grid">
+        <div class="audio-card">
+          <div class="audio-name">Original (16 kHz)</div>
+          <div class="audio-meta">Uncompressed FLAC (256 kbps PCM)</div>
+          <audio controls preload="none" src="./audio/en_ls_source.mp3"></audio>
+        </div>
+        <div class="audio-card">
+          <div class="audio-name">Compressed @ 50.0 Hz</div>
+          <div class="audio-meta">eSTOI 0.9043 &middot; PESQ 3.362 &middot; SNR +3.83 dB</div>
+          <audio controls preload="none" src="./audio/en_ls_v4_50hz.mp3"></audio>
+        </div>
+        <div class="audio-card highlight">
+          <div class="audio-name">Compressed Auto (37.4 Hz)</div>
+          <div class="audio-meta">eSTOI 0.8847 &middot; PESQ 3.085 &middot; SNR +3.03 dB</div>
+          <audio controls preload="none" src="./audio/en_ls_v4_auto.mp3"></audio>
+        </div>
+        <div class="audio-card">
+          <div class="audio-name">Compressed @ 12.5 Hz (Min)</div>
+          <div class="audio-meta">12.8 kbps &middot; eSTOI 0.7807 &middot; PESQ 2.254</div>
+          <audio controls preload="none" src="./audio/en_ls_v4_12hz.mp3"></audio>
+        </div>
+      </div>
+    </div>
+
+    <div class="demo-row">
+      <div class="demo-head">Korean Read Speech &middot; FLEURS Test #00 (12.48s) — Auto vs. Minimum 12.5 Hz</div>
+      <div class="demo-quote">“다리 밑 수직 간격은 15미터이며, 공사는 2011년 8월에 마무리되었으며, 해당 다리의 통행금지는 2017년 3월까지이다.”</div>
+      <div class="audio-grid">
+        <div class="audio-card">
+          <div class="audio-name">Original (16 kHz)</div>
+          <div class="audio-meta">Uncompressed PCM (12.48s)</div>
+          <audio controls preload="none" src="./audio/ko_test_source.mp3"></audio>
+        </div>
+        <div class="audio-card highlight">
+          <div class="audio-name">Compressed Auto (V4I)</div>
+          <div class="audio-meta">eSTOI 0.8021 &middot; PESQ 3.153 &middot; SNR +7.52 dB</div>
+          <audio controls preload="none" src="./audio/ko_test_v4_auto.mp3"></audio>
+        </div>
+        <div class="audio-card">
+          <div class="audio-name">Compressed @ 12.5 Hz (Min)</div>
+          <div class="audio-meta">80 ms/tok &middot; eSTOI 0.7584 &middot; PESQ 2.568 &middot; SNR +4.88 dB</div>
+          <audio controls preload="none" src="./audio/ko_test_v4_12hz.mp3"></audio>
+        </div>
+      </div>
+    </div>
+
+    <div class="demo-row" style="margin-bottom:0;">
+      <div class="demo-head">Korean Read Speech &middot; FLEURS Additional #1845 (13.74s)</div>
+      <div class="demo-quote">“왕과 왕비는 마차를 타고 자신들에게 소리를 지르고 위협을 하는 군중들에게 둘러싸인 채 파리로 돌아갔다.”</div>
+      <div class="audio-grid">
+        <div class="audio-card">
+          <div class="audio-name">Original (16 kHz)</div>
+          <div class="audio-meta">Uncompressed PCM (13.74s)</div>
+          <audio controls preload="none" src="./audio/ko_add_source.mp3"></audio>
+        </div>
+        <div class="audio-card highlight">
+          <div class="audio-name">Compressed Auto (27.51 Hz · V4I)</div>
+          <div class="audio-meta">378 tokens (48.4 KB) &middot; eSTOI 0.8868 &middot; PESQ 3.189 &middot; SNR +4.02 dB</div>
+          <audio controls preload="none" src="./audio/ko_add_v4_auto.mp3"></audio>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== SECTION 4: RESULTS ==================== -->
+<section class="section section-alt" id="results">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3 has-text-centered">4. Compression Performance</h2>
+
+    <div class="table-box">
+      <table class="table is-hoverable">
+        <thead>
+          <tr>
+            <th>Held-Out Dataset &amp; Rate Mode</th>
+            <th class="has-text-right">Token Rate</th>
+            <th class="has-text-right">Wire kbps</th>
+            <th class="has-text-right">eSTOI &uarr;</th>
+            <th class="has-text-right">PESQ-WB &uarr;</th>
+            <th class="has-text-right">SNR &uarr;</th>
+            <th class="has-text-right">Pitch &uarr;</th>
+            <th class="has-text-right">Implicit dur_acc</th>
+            <th class="has-text-right">Whisper-small CER (Raw)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><b>LibriSpeech test-clean (64)</b> &middot; 50.0 Hz</td>
+            <td class="has-text-right">50.05 Hz</td>
+            <td class="has-text-right">51.26</td>
+            <td class="has-text-right"><b>0.9039</b></td>
+            <td class="has-text-right"><b>3.060</b></td>
+            <td class="has-text-right">+4.94 dB</td>
+            <td class="has-text-right">97.9%</td>
+            <td class="has-text-right">100.00%</td>
+            <td class="has-text-right">—</td>
+          </tr>
+          <tr class="is-auto">
+            <td><b>LibriSpeech test-clean (64)</b> &middot; Auto</td>
+            <td class="has-text-right">34.03 Hz</td>
+            <td class="has-text-right">34.86</td>
+            <td class="has-text-right">0.8751</td>
+            <td class="has-text-right">2.688</td>
+            <td class="has-text-right">+3.72 dB</td>
+            <td class="has-text-right">96.8%</td>
+            <td class="has-text-right">99.99%</td>
+            <td class="has-text-right"><b>2.12%</b> (1.58%)</td>
+          </tr>
+          <tr>
+            <td><b>LibriSpeech test-clean (64)</b> &middot; 12.5 Hz</td>
+            <td class="has-text-right">12.56 Hz</td>
+            <td class="has-text-right">12.88</td>
+            <td class="has-text-right">0.8219</td>
+            <td class="has-text-right">2.178</td>
+            <td class="has-text-right">+2.12 dB</td>
+            <td class="has-text-right">92.9%</td>
+            <td class="has-text-right">100.00%</td>
+            <td class="has-text-right"><b>2.33%</b> (1.58%)</td>
+          </tr>
+          <tr>
+            <td><b>Korean FLEURS val (24)</b> &middot; 50.0 Hz</td>
+            <td class="has-text-right">50.00 Hz</td>
+            <td class="has-text-right">51.20</td>
+            <td class="has-text-right"><b>0.8870</b></td>
+            <td class="has-text-right"><b>3.395</b></td>
+            <td class="has-text-right"><b>+7.84 dB</b></td>
+            <td class="has-text-right">98.9%</td>
+            <td class="has-text-right">100.00%</td>
+            <td class="has-text-right">—</td>
+          </tr>
+          <tr class="is-auto">
+            <td><b>Korean FLEURS test (24)</b> &middot; Auto</td>
+            <td class="has-text-right">31.67 Hz</td>
+            <td class="has-text-right">32.44</td>
+            <td class="has-text-right">0.8518</td>
+            <td class="has-text-right">2.952</td>
+            <td class="has-text-right">+5.91 dB</td>
+            <td class="has-text-right">98.3%</td>
+            <td class="has-text-right">100.00%</td>
+            <td class="has-text-right"><b>6.88%</b> (5.14%)</td>
+          </tr>
+          <tr class="is-auto">
+            <td><b>Korean FLEURS add (24)</b> &middot; Auto</td>
+            <td class="has-text-right">30.82 Hz</td>
+            <td class="has-text-right">31.57</td>
+            <td class="has-text-right">0.8604</td>
+            <td class="has-text-right">3.032</td>
+            <td class="has-text-right">+6.62 dB</td>
+            <td class="has-text-right">98.7%</td>
+            <td class="has-text-right">100.00%</td>
+            <td class="has-text-right"><b>10.20%</b> (10.79%)</td>
+          </tr>
+          <tr>
+            <td><b>Korean FLEURS test (24)</b> &middot; 12.5 Hz</td>
+            <td class="has-text-right">12.53 Hz</td>
+            <td class="has-text-right">12.84</td>
+            <td class="has-text-right">0.7832</td>
+            <td class="has-text-right">2.472</td>
+            <td class="has-text-right">+4.24 dB</td>
+            <td class="has-text-right">95.7%</td>
+            <td class="has-text-right">100.00%</td>
+            <td class="has-text-right"><b>9.36%</b> (5.14%)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="svg-card">
+      <img src="./assets/rate_quality_viz.svg" alt="Rate-Intelligibility Scaling and Content-Adaptive Allocation">
+    </div>
+    <p class="figure-caption">
+      <b>Figure 3. Rate Scaling &amp; Adaptive Allocation Controls.</b>
+      <b>Left:</b> Smooth quality scaling from 12.5 Hz (12.8 kbps, 20&times; smaller than 256 kbps PCM) to 50 Hz.
+      <b>Right:</b> On held-out speech, active frames receive <b>42.34 tok/s</b> vs. <b>16.05 tok/s</b> for quiet
+      frames (+26.28 Hz, 21/22 clips). Inserting digital silence into the center of 32 clips drops the local rate on
+      <b>32/32</b> clips from 19.80 to <b>12.55 tok/s</b> (the 12.5 Hz floor). At equal token counts on FLEURS
+      additional (24), adaptive merging outperforms evenly spaced uniform spans by <b>+0.0630 eSTOI</b> (24/24),
+      <b>+0.545 PESQ-WB</b> (23/24), and <b>+2.79 dB SNR</b> (24/24).
+    </p>
+  </div>
+</section>
+
+<!-- ==================== SECTION 5: USAGE & BIBTEX ==================== -->
+<section class="section" id="usage" style="padding-top: 1.5rem;">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3 has-text-centered">5. Usage &amp; Citation</h2>
+    <div class="content">
+      <pre class="code-block"><code># Automatic variable-rate compression (V4I bitstream, 0 duration bytes)
+uv run python -m v4_codec encode input.wav compressed.v4i \
+  --checkpoint v4_codec/runs/neural_adaptive_clean_dac_v4/monitor/step34000/deployment.pt
+
+# Minimum-rate 12.5 Hz compression (80 ms/token, ~12.8 kbps)
+uv run python -m v4_codec encode input.wav compressed_12hz.v4i --target-hz 12.5 \
+  --checkpoint v4_codec/runs/neural_adaptive_clean_dac_v4/monitor/step34000/deployment.pt
+
+# Implicit-duration reconstruction
+uv run python -m v4_codec decode compressed.v4i reconstructed.wav \
+  --checkpoint v4_codec/runs/neural_adaptive_clean_dac_v4/monitor/step34000/deployment.pt</code></pre>
+
+      <pre class="code-block" style="margin-top:0.9rem;"><code>@misc{jangsan2026varrate,
+  title  = {Variable-Rate Continuous Speech Compression via Semi-Markov Merging and Implicit Duration},
+  author = {JangSan Research},
+  year   = {2026}
+}</code></pre>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container is-max-desktop">
+    <div class="content has-text-centered">
+      <p>
+        Page template adapted from <a href="https://nerfies.github.io/" target="_blank" rel="noopener">Nerfies</a> and
+        <a href="https://int-lee.github.io/scalable-ebm/" target="_blank" rel="noopener">TEM</a>.
+      </p>
+    </div>
+  </div>
+</footer>
+
+<script>
+// === 4-Step Merging Diagram Toggle ===
+(function () {
+  const svg = document.getElementById('merge-anim');
+  const note = document.getElementById('mergeStageNote');
+  const btns = document.querySelectorAll('#mergeStageToggle button');
+  const notes = {
+    all: '<b>Overview:</b> Click any step above to isolate each stage of the Semi-Markov frame merging mechanism.',
+    1: '<b>1. Base Grid (50 Hz):</b> Dual-path encoder combines a strided Waveform ResNet (320×) with a symmetric 100 Hz STFT ([log|S|, |S|⁰·³cos, sin]) paired into 20 ms frames.',
+    2: '<b>2. Ordered Spans (w=1..4):</b> Consecutive frames are concatenated chronologically and projected via width-specific Linear(wD→D) + duration embedding, preserving intra-span dynamics.',
+    3: '<b>3. Rate–Distortion DP:</b> Candidate spans are scored by bottleneck self-consistency ‖Expand_w(q(u^w)) − z_ref‖₁ weighted by learned importance I_t, then globally partitioned in O(4T) via Semi-Markov Viterbi DP.',
+    4: '<b>4. Differentiable Marginals:</b> Batched GPU forward–backward marginals p(t, w) form a straight-through grid correction G_dec = G_hard + (G̃ − sg[G̃]) so gradients flow into frame importance end-to-end.'
+  };
+  btns.forEach(b => b.addEventListener('click', () => {
+    const st = b.dataset.stage;
+    svg.setAttribute('data-stage', st);
+    btns.forEach(x => x.setAttribute('aria-selected', x === b ? 'true' : 'false'));
+    note.innerHTML = notes[st];
+  }));
+})();
+
+// === Minimal Monochrome + Blue Interactive Timeline ===
+const TIMELINE_DATA = {"duration_s": 13.74, "n_frames": 687, "n_tokens": 378, "token_hz": 27.51, "wire_bytes": 48396, "spans": [[0, 0, 4], [1, 4, 4], [2, 8, 1], [3, 9, 4], [4, 13, 4], [5, 17, 4], [6, 21, 4], [7, 25, 4], [8, 29, 4], [9, 33, 4], [10, 37, 4], [11, 41, 4], [12, 45, 4], [13, 49, 4], [14, 53, 4], [15, 57, 4], [16, 61, 4], [17, 65, 4], [18, 69, 4], [19, 73, 4], [20, 77, 4], [21, 81, 4], [22, 85, 4], [23, 89, 4], [24, 93, 4], [25, 97, 4], [26, 101, 4], [27, 105, 4], [28, 109, 4], [29, 113, 4], [30, 117, 4], [31, 121, 4], [32, 125, 4], [33, 129, 4], [34, 133, 4], [35, 137, 4], [36, 141, 4], [37, 145, 4], [38, 149, 4], [39, 153, 1], [40, 154, 1], [41, 155, 1], [42, 156, 4], [43, 160, 1], [44, 161, 1], [45, 162, 1], [46, 163, 1], [47, 164, 1], [48, 165, 1], [49, 166, 1], [50, 167, 1], [51, 168, 1], [52, 169, 1], [53, 170, 1], [54, 171, 1], [55, 172, 1], [56, 173, 4], [57, 177, 4], [58, 181, 4], [59, 185, 1], [60, 186, 1], [61, 187, 1], [62, 188, 1], [63, 189, 1], [64, 190, 1], [65, 191, 1], [66, 192, 1], [67, 193, 1], [68, 194, 1], [69, 195, 1], [70, 196, 1], [71, 197, 1], [72, 198, 1], [73, 199, 1], [74, 200, 1], [75, 201, 1], [76, 202, 1], [77, 203, 1], [78, 204, 1], [79, 205, 1], [80, 206, 1], [81, 207, 1], [82, 208, 1], [83, 209, 1], [84, 210, 1], [85, 211, 1], [86, 212, 1], [87, 213, 1], [88, 214, 1], [89, 215, 4], [90, 219, 1], [91, 220, 1], [92, 221, 1], [93, 222, 1], [94, 223, 1], [95, 224, 1], [96, 225, 1], [97, 226, 1], [98, 227, 1], [99, 228, 1], [100, 229, 1], [101, 230, 4], [102, 234, 1], [103, 235, 1], [104, 236, 1], [105, 237, 1], [106, 238, 1], [107, 239, 1], [108, 240, 1], [109, 241, 4], [110, 245, 1], [111, 246, 1], [112, 247, 1], [113, 248, 1], [114, 249, 1], [115, 250, 1], [116, 251, 1], [117, 252, 1], [118, 253, 1], [119, 254, 1], [120, 255, 4], [121, 259, 1], [122, 260, 1], [123, 261, 1], [124, 262, 1], [125, 263, 1], [126, 264, 4], [127, 268, 1], [128, 269, 1], [129, 270, 1], [130, 271, 1], [131, 272, 1], [132, 273, 1], [133, 274, 1], [134, 275, 1], [135, 276, 1], [136, 277, 1], [137, 278, 1], [138, 279, 1], [139, 280, 1], [140, 281, 1], [141, 282, 1], [142, 283, 1], [143, 284, 1], [144, 285, 1], [145, 286, 1], [146, 287, 1], [147, 288, 1], [148, 289, 1], [149, 290, 1], [150, 291, 1], [151, 292, 1], [152, 293, 1], [153, 294, 4], [154, 298, 1], [155, 299, 1], [156, 300, 1], [157, 301, 1], [158, 302, 1], [159, 303, 1], [160, 304, 1], [161, 305, 1], [162, 306, 1], [163, 307, 1], [164, 308, 1], [165, 309, 1], [166, 310, 1], [167, 311, 1], [168, 312, 1], [169, 313, 1], [170, 314, 1], [171, 315, 4], [172, 319, 1], [173, 320, 1], [174, 321, 1], [175, 322, 1], [176, 323, 1], [177, 324, 1], [178, 325, 1], [179, 326, 1], [180, 327, 1], [181, 328, 4], [182, 332, 1], [183, 333, 1], [184, 334, 1], [185, 335, 1], [186, 336, 1], [187, 337, 1], [188, 338, 1], [189, 339, 4], [190, 343, 4], [191, 347, 4], [192, 351, 4], [193, 355, 4], [194, 359, 4], [195, 363, 1], [196, 364, 1], [197, 365, 1], [198, 366, 1], [199, 367, 1], [200, 368, 1], [201, 369, 1], [202, 370, 1], [203, 371, 1], [204, 372, 1], [205, 373, 1], [206, 374, 1], [207, 375, 1], [208, 376, 1], [209, 377, 1], [210, 378, 1], [211, 379, 1], [212, 380, 1], [213, 381, 1], [214, 382, 1], [215, 383, 1], [216, 384, 1], [217, 385, 1], [218, 386, 1], [219, 387, 1], [220, 388, 1], [221, 389, 1], [222, 390, 1], [223, 391, 1], [224, 392, 1], [225, 393, 1], [226, 394, 1], [227, 395, 1], [228, 396, 1], [229, 397, 1], [230, 398, 1], [231, 399, 1], [232, 400, 1], [233, 401, 4], [234, 405, 1], [235, 406, 1], [236, 407, 1], [237, 408, 1], [238, 409, 1], [239, 410, 1], [240, 411, 1], [241, 412, 1], [242, 413, 1], [243, 414, 1], [244, 415, 1], [245, 416, 1], [246, 417, 1], [247, 418, 1], [248, 419, 1], [249, 420, 1], [250, 421, 1], [251, 422, 1], [252, 423, 1], [253, 424, 1], [254, 425, 1], [255, 426, 1], [256, 427, 1], [257, 428, 1], [258, 429, 1], [259, 430, 1], [260, 431, 1], [261, 432, 1], [262, 433, 1], [263, 434, 1], [264, 435, 1], [265, 436, 1], [266, 437, 1], [267, 438, 1], [268, 439, 1], [269, 440, 1], [270, 441, 1], [271, 442, 1], [272, 443, 1], [273, 444, 1], [274, 445, 1], [275, 446, 1], [276, 447, 1], [277, 448, 1], [278, 449, 4], [279, 453, 1], [280, 454, 1], [281, 455, 1], [282, 456, 1], [283, 457, 1], [284, 458, 1], [285, 459, 1], [286, 460, 1], [287, 461, 1], [288, 462, 1], [289, 463, 1], [290, 464, 1], [291, 465, 4], [292, 469, 1], [293, 470, 1], [294, 471, 4], [295, 475, 1], [296, 476, 1], [297, 477, 1], [298, 478, 1], [299, 479, 1], [300, 480, 4], [301, 484, 4], [302, 488, 4], [303, 492, 4], [304, 496, 4], [305, 500, 4], [306, 504, 1], [307, 505, 1], [308, 506, 1], [309, 507, 1], [310, 508, 1], [311, 509, 1], [312, 510, 1], [313, 511, 1], [314, 512, 1], [315, 513, 1], [316, 514, 1], [317, 515, 1], [318, 516, 1], [319, 517, 1], [320, 518, 1], [321, 519, 1], [322, 520, 1], [323, 521, 1], [324, 522, 1], [325, 523, 1], [326, 524, 1], [327, 525, 1], [328, 526, 1], [329, 527, 1], [330, 528, 1], [331, 529, 1], [332, 530, 4], [333, 534, 1], [334, 535, 1], [335, 536, 1], [336, 537, 4], [337, 541, 4], [338, 545, 1], [339, 546, 4], [340, 550, 1], [341, 551, 1], [342, 552, 1], [343, 553, 1], [344, 554, 1], [345, 555, 4], [346, 559, 4], [347, 563, 4], [348, 567, 4], [349, 571, 4], [350, 575, 4], [351, 579, 4], [352, 583, 4], [353, 587, 4], [354, 591, 4], [355, 595, 4], [356, 599, 4], [357, 603, 4], [358, 607, 4], [359, 611, 4], [360, 615, 4], [361, 619, 4], [362, 623, 4], [363, 627, 4], [364, 631, 4], [365, 635, 4], [366, 639, 4], [367, 643, 4], [368, 647, 4], [369, 651, 4], [370, 655, 4], [371, 659, 4], [372, 663, 4], [373, 667, 4], [374, 671, 4], [375, 675, 4], [376, 679, 4], [377, 683, 4]], "peaks": [0.0001, 0.0001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0001, 0.0001, 0.0001, 0.0001, 0.0001, 0.0001, 0.0, 0.0, 0.0, 0.0, 0.0001, 0.0001, 0.0, 0.0, 0.0001, 0.0001, 0.0001, 0.0001, 0.0, 0.0, 0.0001, 0.0, 0.0001, 0.0, 0.0001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0001, 0.0001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0001, 0.0001, 0.0, 0.0, 0.0001, 0.0001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0001, 0.0001, 0.0, 0.0, 0.0, 0.0001, 0.0, 0.0001, 0.0, 0.0, 0.0001, 0.0, 0.0, 0.0, 0.0001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0001, 0.0, 0.0, 0.0, 0.0001, 0.0, 0.0001, 0.0001, 0.0, 0.0, 0.0001, 0.0001, 0.0001, 0.0001, 0.0001, 0.0, 0.0001, 0.0001, 0.0001, 0.0001, 0.0001, 0.0001, 0.0001, 0.0001, 0.0001, 0.0001, 0.0001, 0.0001, 0.0001, 0.0001, 0.0001, 0.0001, 0.0001, 0.0, 0.0, 0.0, 0.0, 0.0001, 0.0001, 0.0001, 0.0, 0.0, 0.0, 0.0, 0.0001, 0.0, 0.0069, 0.0103, 0.0155, 0.0238, 0.0285, 0.024, 0.0114, 0.0092, 0.0085, 0.0084, 0.0082, 0.0075, 0.0069, 0.0065, 0.0051, 0.0029, 0.0017, 0.0054, 0.0102, 0.0166, 0.0219, 0.0227, 0.0223, 0.0224, 0.0215, 0.0199, 0.0203, 0.0174, 0.0189, 0.0204, 0.0159, 0.0085, 0.0076, 0.0082, 0.0071, 0.0047, 0.0035, 0.0029, 0.0085, 0.0084, 0.0101, 0.0062, 0.0063, 0.0073, 0.01, 0.0093, 0.0101, 0.0105, 0.0106, 0.008, 0.0074, 0.0064, 0.0049, 0.0037, 0.0027, 0.0026, 0.0054, 0.0103, 0.0137, 0.014, 0.0122, 0.0017, 0.0005, 0.0002, 0.0006, 0.0021, 0.0021, 0.0019, 0.005, 0.0096, 0.0108, 0.0077, 0.0102, 0.0108, 0.0096, 0.0049, 0.0016, 0.0009, 0.0003, 0.0001, 0.0001, 0.0028, 0.0028, 0.0123, 0.0108, 0.009, 0.0079, 0.0022, 0.0006, 0.0005, 0.0003, 0.006, 0.0077, 0.0076, 0.0084, 0.0094, 0.0095, 0.0096, 0.0097, 0.0075, 0.0035, 0.0005, 0.0003, 0.0002, 0.0006, 0.0025, 0.0022, 0.0018, 0.0105, 0.0075, 0.0057, 0.0028, 0.0042, 0.0033, 0.0014, 0.0043, 0.0064, 0.0066, 0.0061, 0.0054, 0.0041, 0.0025, 0.0054, 0.0088, 0.0096, 0.002, 0.0019, 0.0101, 0.0084, 0.0081, 0.007, 0.003, 0.0016, 0.0007, 0.0079, 0.0087, 0.008, 0.0078, 0.0059, 0.0037, 0.0014, 0.0009, 0.0011, 0.0011, 0.0009, 0.0007, 0.0033, 0.0064, 0.0058, 0.0046, 0.0026, 0.0059, 0.0069, 0.0062, 0.004, 0.0073, 0.0085, 0.0092, 0.0091, 0.0087, 0.0063, 0.0045, 0.0014, 0.0012, 0.0018, 0.0018, 0.0048, 0.007, 0.0065, 0.0026, 0.0044, 0.0079, 0.0081, 0.0065, 0.005, 0.0018, 0.0004, 0.0003, 0.0002, 0.0076, 0.0074, 0.0076, 0.0074, 0.0067, 0.0045, 0.0027, 0.0012, 0.0005, 0.0002, 0.0001, 0.0001, 0.0001, 0.0001, 0.0001, 0.0001, 0.0002, 0.0001, 0.0002, 0.0001, 0.0001, 0.0001, 0.0001, 0.0001, 0.0001, 0.0001, 0.0001, 0.0001, 0.0001, 0.0001, 0.0001, 0.0004, 0.0042, 0.0049, 0.0058, 0.0063, 0.0067, 0.0069, 0.0106, 0.0131, 0.0147, 0.0149, 0.0144, 0.0115, 0.0028, 0.0045, 0.0069, 0.0101, 0.0094, 0.0086, 0.01, 0.0123, 0.0157, 0.0142, 0.0098, 0.006, 0.0065, 0.0067, 0.0099, 0.0096, 0.009, 0.0078, 0.0063, 0.0058, 0.0056, 0.0042, 0.0019, 0.0008, 0.0004, 0.0006, 0.0009, 0.0012, 0.0009, 0.0062, 0.0064, 0.007, 0.0064, 0.0054, 0.0045, 0.0041, 0.0058, 0.0077, 0.0076, 0.0081, 0.0085, 0.0079, 0.0077, 0.0043, 0.0018, 0.0037, 0.0054, 0.0066, 0.0071, 0.0023, 0.0086, 0.0107, 0.0087, 0.0052, 0.0063, 0.0078, 0.0097, 0.0098, 0.0027, 0.0011, 0.0004, 0.002, 0.0028, 0.0015, 0.0038, 0.006, 0.007, 0.0067, 0.0059, 0.0096, 0.0098, 0.007, 0.0035, 0.0018, 0.0008, 0.0006, 0.0004, 0.0009, 0.008, 0.0092, 0.0103, 0.0087, 0.0083, 0.0067, 0.0067, 0.0051, 0.0049, 0.0042, 0.003, 0.0009, 0.0007, 0.0023, 0.0027, 0.0035, 0.0091, 0.0199, 0.0127, 0.0133, 0.0121, 0.0102, 0.0103, 0.0063, 0.0039, 0.0014, 0.0006, 0.0002, 0.0002, 0.0002, 0.0001, 0.0002, 0.0001, 0.0002, 0.0001, 0.0002, 0.0001, 0.0001, 0.0001, 0.0001, 0.0001, 0.0001, 0.0001, 0.0, 0.0, 0.0001, 0.0001, 0.0001, 0.0, 0.0005, 0.0018, 0.0014, 0.0017, 0.0089, 0.0096, 0.011, 0.0033, 0.0024, 0.0079, 0.0084, 0.0083, 0.0077, 0.0037, 0.0059, 0.0095, 0.0089, 0.0089, 0.0074, 0.0057, 0.0007, 0.0018, 0.001, 0.0007, 0.0073, 0.0035, 0.0106, 0.0127, 0.0139, 0.01, 0.0048, 0.0052, 0.0074, 0.0074, 0.0048, 0.0006, 0.0002, 0.0001, 0.0001, 0.0001, 0.0001, 0.0001, 0.0116, 0.0133, 0.013, 0.0116, 0.008, 0.0052, 0.0048, 0.0015, 0.0007, 0.0004, 0.0002, 0.0001, 0.0001, 0.0001, 0.0001, 0.0001, 0.0001, 0.0001, 0.0001, 0.0001, 0.0001, 0.0001, 0.0, 0.0001, 0.0001, 0.0001, 0.0001, 0.0, 0.0, 0.0, 0.0001, 0.0001, 0.0001, 0.0, 0.0, 0.0, 0.0001, 0.0001, 0.0001, 0.0, 0.0001, 0.0001, 0.0, 0.0001, 0.0001, 0.0001, 0.0001, 0.0001, 0.0001, 0.0001, 0.0001, 0.0, 0.0, 0.0, 0.0001, 0.0001, 0.0, 0.0, 0.0001, 0.0, 0.0, 0.0, 0.0001, 0.0, 0.0001, 0.0001, 0.0, 0.0001, 0.0, 0.0, 0.0, 0.0001, 0.0, 0.0001, 0.0, 0.0001, 0.0001, 0.0, 0.0001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0001, 0.0001, 0.0001, 0.0001, 0.0001, 0.0001, 0.0001, 0.0001, 0.0001, 0.0, 0.0, 0.0001, 0.0001, 0.0, 0.0001, 0.0001, 0.0001, 0.0001, 0.0001, 0.0001, 0.0001, 0.0, 0.0001, 0.0001, 0.0001, 0.0, 0.0, 0.0, 0.0001, 0.002, 0.0003, 0.0001, 0.0001, 0.0, 0.0001, 0.0001, 0.0, 0.0001, 0.0, 0.0, 0.0001, 0.0001, 0.0, 0.0001, 0.0001, 0.0001, 0.0, 0.0001, 0.0001, 0.0001, 0.0, 0.0001, 0.0, 0.0001, 0.0], "flux": [0.0, 0.013, 0.023, 0.019, 0.0, 0.0, 0.0, 0.012, 0.017, 0.016, 0.015, 0.013, 0.011, 0.029, 0.03, 0.007, 0.011, 0.011, 0.02, 0.021, 0.032, 0.002, 0.025, 0.025, 0.022, 0.009, 0.015, 0.012, 0.012, 0.02, 0.019, 0.017, 0.008, 0.019, 0.02, 0.01, 0.015, 0.012, 0.01, 0.01, 0.018, 0.023, 0.016, 0.015, 0.015, 0.021, 0.014, 0.019, 0.026, 0.033, 0.017, 0.015, 0.028, 0.016, 0.016, 0.013, 0.022, 0.032, 0.027, 0.009, 0.023, 0.027, 0.022, 0.014, 0.009, 0.021, 0.017, 0.013, 0.018, 0.018, 0.004, 0.014, 0.013, 0.008, 0.017, 0.011, 0.011, 0.006, 0.015, 0.025, 0.028, 0.026, 0.014, 0.028, 0.027, 0.016, 0.025, 0.025, 0.013, 0.039, 0.038, 0.016, 0.026, 0.025, 0.024, 0.027, 0.018, 0.032, 0.022, 0.016, 0.024, 0.026, 0.027, 0.016, 0.018, 0.02, 0.023, 0.018, 0.019, 0.014, 0.006, 0.018, 0.021, 0.026, 0.011, 0.012, 0.011, 0.021, 0.024, 0.023, 0.04, 0.031, 0.056, 0.045, 0.037, 0.028, 0.041, 0.065, 0.081, 0.084, 0.058, 0.036, 0.105, 0.098, 0.042, 0.048, 0.044, 0.032, 0.031, 0.059, 0.033, 0.013, 0.024, 0.019, 0.016, 0.013, 0.028, 0.021, 0.032, 0.022, 0.012, 0.016, 0.02, 0.471, 0.593, 0.691, 0.502, 0.332, 0.138, 0.263, 0.506, 0.248, 0.201, 0.113, 0.09, 0.105, 0.113, 0.147, 0.221, 0.393, 0.378, 0.602, 0.452, 0.374, 0.291, 0.211, 0.123, 0.072, 0.126, 0.269, 0.215, 0.162, 0.222, 0.182, 0.306, 0.45, 0.142, 0.24, 0.506, 0.22, 0.199, 0.836, 0.378, 0.178, 0.222, 0.666, 0.194, 0.662, 0.29, 0.092, 0.104, 0.111, 0.154, 0.512, 0.189, 0.177, 0.2, 0.289, 0.127, 0.2, 0.807, 0.681, 0.229, 0.266, 0.809, 0.613, 0.237, 0.254, 0.662, 0.589, 0.331, 0.414, 0.915, 0.29, 0.346, 0.322, 0.157, 0.139, 0.236, 0.663, 0.442, 0.511, 0.21, 0.105, 0.461, 1.066, 0.361, 0.628, 0.236, 0.198, 0.629, 0.684, 0.259, 0.227, 0.169, 0.658, 0.121, 0.084, 0.088, 0.078, 0.108, 0.161, 0.387, 0.297, 0.742, 0.262, 0.143, 0.249, 0.546, 0.727, 0.581, 0.674, 0.321, 0.311, 1.0, 0.333, 0.229, 0.436, 0.802, 0.667, 0.304, 0.133, 0.171, 0.297, 0.174, 0.45, 0.554, 0.332, 0.25, 0.833, 0.882, 0.508, 0.107, 0.194, 0.362, 0.698, 0.344, 0.312, 1.241, 0.199, 0.181, 0.167, 0.23, 0.61, 0.657, 0.226, 0.226, 0.39, 0.372, 0.652, 0.605, 0.275, 0.412, 0.666, 0.714, 0.374, 0.108, 0.39, 0.359, 0.232, 0.163, 0.14, 0.138, 0.198, 0.334, 0.623, 0.482, 0.415, 0.248, 0.763, 0.448, 0.237, 0.892, 0.516, 0.575, 0.379, 0.234, 0.244, 0.464, 0.505, 0.219, 0.178, 0.312, 0.67, 0.194, 0.078, 0.103, 0.149, 0.207, 0.12, 0.301, 0.204, 0.168, 0.092, 0.205, 0.118, 0.134, 0.111, 0.164, 0.131, 0.163, 0.154, 0.123, 0.156, 0.12, 0.091, 0.059, 0.065, 0.026, 0.023, 0.016, 0.034, 0.037, 0.037, 0.565, 0.367, 0.27, 0.246, 0.247, 0.185, 0.256, 0.293, 0.349, 0.407, 0.33, 0.366, 0.723, 0.248, 0.223, 0.461, 0.424, 0.298, 0.254, 0.329, 0.273, 0.255, 0.24, 0.551, 0.393, 0.15, 0.275, 0.441, 0.147, 0.257, 0.4, 0.145, 0.119, 0.172, 0.428, 0.449, 0.296, 0.307, 0.444, 0.336, 0.188, 0.428, 0.639, 0.383, 0.141, 0.178, 0.177, 0.726, 0.319, 0.379, 0.319, 0.283, 0.235, 0.229, 0.187, 0.332, 0.354, 0.506, 0.479, 0.244, 0.261, 0.924, 0.75, 0.673, 0.253, 0.3, 0.235, 0.321, 0.308, 0.144, 0.449, 0.795, 0.244, 0.3, 1.256, 0.317, 0.472, 0.793, 0.275, 0.113, 0.164, 0.38, 0.467, 0.207, 0.462, 0.714, 0.448, 0.343, 0.337, 0.333, 0.734, 0.977, 0.316, 0.256, 0.359, 0.265, 0.194, 0.256, 0.3, 0.162, 0.282, 0.369, 0.33, 0.638, 0.611, 0.353, 0.431, 0.975, 0.3, 0.222, 0.185, 0.203, 0.172, 0.212, 0.324, 0.308, 0.593, 0.284, 0.303, 0.091, 0.093, 0.091, 0.128, 0.102, 0.129, 0.165, 0.154, 0.152, 0.164, 0.114, 0.097, 0.09, 0.124, 0.081, 0.041, 0.017, 0.016, 0.027, 0.024, 0.048, 1.042, 0.573, 0.36, 0.299, 0.808, 0.239, 0.389, 1.0, 0.639, 0.316, 0.115, 0.127, 0.297, 0.423, 0.723, 0.335, 0.262, 0.209, 0.314, 0.809, 0.397, 0.698, 0.485, 0.569, 0.39, 0.638, 1.143, 0.229, 0.194, 0.325, 0.322, 0.305, 0.307, 0.25, 0.959, 0.304, 0.198, 0.132, 0.075, 0.105, 0.069, 1.601, 0.864, 0.258, 0.145, 0.158, 0.222, 0.474, 0.23, 0.559, 0.294, 0.41, 0.271, 0.136, 0.092, 0.049, 0.037, 0.031, 0.023, 0.025, 0.016, 0.043, 0.057, 0.043, 0.038, 0.031, 0.019, 0.036, 0.02, 0.013, 0.021, 0.017, 0.011, 0.011, 0.017, 0.018, 0.019, 0.028, 0.023, 0.02, 0.024, 0.017, 0.024, 0.013, 0.019, 0.026, 0.012, 0.014, 0.02, 0.024, 0.012, 0.035, 0.02, 0.009, 0.012, 0.034, 0.007, 0.012, 0.011, 0.025, 0.018, 0.021, 0.006, 0.032, 0.02, 0.012, 0.017, 0.004, 0.018, 0.019, 0.009, 0.007, 0.021, 0.026, 0.02, 0.031, 0.028, 0.023, 0.041, 0.05, 0.027, 0.021, 0.02, 0.021, 0.015, 0.012, 0.019, 0.005, 0.018, 0.021, 0.027, 0.027, 0.031, 0.022, 0.036, 0.02, 0.027, 0.019, 0.018, 0.014, 0.017, 0.014, 0.024, 0.02, 0.017, 0.041, 0.015, 0.029, 0.018, 0.03, 0.017, 0.015, 0.013, 0.032, 0.038, 0.023, 0.03, 0.677, 0.452, 0.184, 0.067, 0.022, 0.033, 0.027, 0.023, 0.018, 0.017, 0.02, 0.013, 0.018, 0.024, 0.015, 0.018, 0.019, 0.011, 0.022, 0.029, 0.022, 0.009, 0.011, 0.014, 0.01, 0.061], "hist": {"1": 275, "2": 0, "3": 0, "4": 103}};
+
+(function initExplorer() {
+  const canvas = document.getElementById('mergeCanvas');
+  const ctx = canvas.getContext('2d');
+  const inspector = document.getElementById('mergeInspector');
+  const readout = document.getElementById('playTimeReadout');
+  const audV4 = document.getElementById('expAudioV4');
+  const audSrc = document.getElementById('expAudioSrc');
+  const btnPlayV4 = document.getElementById('btnPlayV4');
+  const btnPlaySrc = document.getElementById('btnPlaySrc');
+  const btnPause = document.getElementById('btnPause');
+  const btnZoomFull = document.getElementById('btnZoomFull');
+  const btnZoomMid = document.getElementById('btnZoomMid');
+
+  const D = TIMELINE_DATA;
+  let activeAudio = audV4;
+  let winStart = 0.0, winEnd = D.duration_s, hoverIdx = -1;
+
+  function setZoom(a, b, btn) {
+    winStart = a; winEnd = b;
+    [btnZoomFull, btnZoomMid].forEach(x => x.setAttribute('aria-selected', x === btn ? 'true' : 'false'));
+    draw();
+  }
+  btnZoomFull.onclick = () => setZoom(0.0, D.duration_s, btnZoomFull);
+  btnZoomMid.onclick  = () => setZoom(0.5, 5.0, btnZoomMid);
+
+  function switchAudio(nextAudio, btn) {
+    const t = activeAudio.currentTime || 0;
+    activeAudio.pause();
+    activeAudio = nextAudio;
+    activeAudio.currentTime = Math.min(t, D.duration_s);
+    [btnPlayV4, btnPlaySrc].forEach(x => x.setAttribute('aria-selected', x === btn ? 'true' : 'false'));
+    activeAudio.play();
+    requestAnimationFrame(tick);
+  }
+  btnPlayV4.onclick = () => switchAudio(audV4, btnPlayV4);
+  btnPlaySrc.onclick = () => switchAudio(audSrc, btnPlaySrc);
+  btnPause.onclick = () => { audV4.pause(); audSrc.pause(); };
+
+  function draw() {
+    const dpr = window.devicePixelRatio || 1;
+    const cssW = canvas.clientWidth || 920;
+    const cssH = 196;
+    if (canvas.width !== Math.round(cssW * dpr) || canvas.height !== Math.round(cssH * dpr)) {
+      canvas.width = Math.round(cssW * dpr);
+      canvas.height = Math.round(cssH * dpr);
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, cssW, cssH);
+
+    const padL = 44, padR = 14, padT = 12, phWave = 104, phRate = 48;
+    const pw = cssW - padL - padR;
+    const yW = padT, yMid = yW + phWave / 2, yR = yW + phWave + 10;
+    const tx = t => padL + ((t - winStart) / (winEnd - winStart)) * pw;
+
+    ctx.fillStyle = '#fbfcfe';
+    ctx.fillRect(padL, yW, pw, phWave);
+    ctx.fillRect(padL, yR, pw, phRate);
+    ctx.strokeStyle = '#e2e8f0';
+    ctx.strokeRect(padL, yW, pw, phWave);
+    ctx.strokeRect(padL, yR, pw, phRate);
+
+    for (let i = 0; i < D.spans.length; i++) {
+      const [, sf, w] = D.spans[i];
+      const st = sf * 0.02, en = (sf + w) * 0.02;
+      if (en < winStart || st > winEnd) continue;
+      const xa = tx(Math.max(st, winStart)), xb = tx(Math.min(en, winEnd));
+      if (w > 1 || i === hoverIdx) {
+        ctx.fillStyle = (i === hoverIdx) ? '#2b6cb0' : '#2b6cb0';
+        ctx.globalAlpha = (i === hoverIdx) ? 0.30 : 0.14;
+        ctx.fillRect(xa, yW, Math.max(1, xb - xa), phWave);
+      }
+      ctx.globalAlpha = (i === hoverIdx) ? 0.9 : 0.35;
+      ctx.strokeStyle = w > 1 ? '#2b6cb0' : '#94a3b8';
+      ctx.lineWidth = (i === hoverIdx) ? 1.6 : 0.65;
+      ctx.beginPath(); ctx.moveTo(xa, yW); ctx.lineTo(xa, yW + phWave); ctx.stroke();
+
+      const rate = 50.0 / w;
+      const ry = yR + phRate - ((rate - 8) / 48) * phRate;
+      ctx.globalAlpha = 0.9;
+      ctx.strokeStyle = '#2b6cb0';
+      ctx.lineWidth = 1.7;
+      ctx.beginPath(); ctx.moveTo(xa, ry); ctx.lineTo(xb, ry); ctx.stroke();
+    }
+    ctx.globalAlpha = 1.0;
+
+    ctx.strokeStyle = '#e2e8f0';
+    ctx.beginPath(); ctx.moveTo(padL, yMid); ctx.lineTo(padL + pw, yMid); ctx.stroke();
+
+    ctx.fillStyle = 'rgba(30, 41, 59, 0.84)';
+    ctx.beginPath();
+    let started = false;
+    for (let f = 0; f < D.peaks.length; f++) {
+      const t = (f + 0.5) * 0.02;
+      if (t < winStart || t > winEnd) continue;
+      const x = tx(t), h = Math.min(1, D.peaks[f] / 0.65) * (phWave * 0.44);
+      if (!started) { ctx.moveTo(x, yMid - h); started = true; } else ctx.lineTo(x, yMid - h);
+    }
+    for (let f = D.peaks.length - 1; f >= 0; f--) {
+      const t = (f + 0.5) * 0.02;
+      if (t < winStart || t > winEnd) continue;
+      const x = tx(t), h = Math.min(1, D.peaks[f] / 0.65) * (phWave * 0.44);
+      ctx.lineTo(x, yMid + h);
+    }
+    ctx.closePath(); ctx.fill();
+
+    ctx.fillStyle = '#666';
+    ctx.font = '10px JetBrains Mono, monospace';
+    ctx.textAlign = 'right';
+    ctx.fillText('Wave', padL - 6, yMid + 3);
+    ctx.fillText('50Hz', padL - 6, yR + 10);
+    ctx.fillText('12.5', padL - 6, yR + phRate - 2);
+
+    ctx.textAlign = 'center';
+    const stepS = (winEnd - winStart) > 8 ? 2.0 : 0.5;
+    for (let tv = Math.ceil(winStart / stepS) * stepS; tv <= winEnd + 1e-6; tv += stepS) {
+      ctx.fillText(tv.toFixed(1) + 's', tx(tv), cssH - 5);
+    }
+
+    const cur = activeAudio.currentTime || 0;
+    if (cur >= winStart && cur <= winEnd) {
+      const px = tx(cur);
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(px, yW); ctx.lineTo(px, yR + phRate); ctx.stroke();
+    }
+    readout.textContent = `${cur.toFixed(2)}s / ${D.duration_s.toFixed(2)}s (${activeAudio === audV4 ? 'Compressed' : 'Original'})`;
+  }
+
+  function findSpanAt(clientX) {
+    const rect = canvas.getBoundingClientRect();
+    const padL = 44, padR = 14, pw = rect.width - padL - padR;
+    const rel = Math.max(0, Math.min(1, (clientX - rect.left - padL) / pw));
+    const t = winStart + rel * (winEnd - winStart);
+    const frame = Math.floor(t / 0.02);
+    for (let i = 0; i < D.spans.length; i++) {
+      const [, sf, w] = D.spans[i];
+      if (frame >= sf && frame < sf + w) return { idx: i, t };
+    }
+    return { idx: -1, t };
+  }
+
+  canvas.addEventListener('mousemove', e => {
+    const { idx } = findSpanAt(e.clientX);
+    hoverIdx = idx;
+    if (idx >= 0) {
+      const [tid, sf, w] = D.spans[idx];
+      inspector.firstElementChild.innerHTML =
+        `Token <b>#${tid}</b> &middot; <b>${(sf*0.02).toFixed(2)}s–${((sf+w)*0.02).toFixed(2)}s</b> &middot; Width <b>w=${w} (${w*20} ms)</b> &middot; Local rate <b>${(50/w).toFixed(1)} tok/s</b>`;
+    }
+    draw();
+  });
+  canvas.addEventListener('mouseleave', () => { hoverIdx = -1; draw(); });
+  canvas.addEventListener('click', e => {
+    const { t } = findSpanAt(e.clientX);
+    activeAudio.currentTime = Math.max(0, Math.min(D.duration_s, t));
+    if (activeAudio.paused) activeAudio.play();
+    requestAnimationFrame(tick);
+    draw();
+  });
+
+  function tick() { draw(); if (!activeAudio.paused && !activeAudio.ended) requestAnimationFrame(tick); }
+  audV4.addEventListener('play', () => requestAnimationFrame(tick));
+  audSrc.addEventListener('play', () => requestAnimationFrame(tick));
+  window.addEventListener('resize', draw);
+  draw();
+})();
+</script>
+
+</body>
+</html>
