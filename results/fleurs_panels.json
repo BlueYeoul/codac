@@ -1,0 +1,622 @@
+{
+  "validation": {
+    "repository": "google/fleurs",
+    "dataset_url": "https://huggingface.co/datasets/google/fleurs",
+    "license": "CC BY 4.0",
+    "authors": "The FLEURS authors (Conneau et al.)",
+    "revision": "168de341b3db6859a9bac1c50a2ef5e3b47647e0",
+    "source_file": "ko_kr/validation/0000.parquet",
+    "split": "ko_kr validation",
+    "selection": "In original row order, first 12 records per published gender class with distinct sentence IDs and 1\u201330 s audio, excluding every previously inspected test-panel prompt. Selected without codec output.",
+    "sample_rate": 16000,
+    "conversion": "Source PCM decoded to float WAV with original amplitude and sample count.",
+    "rows": [
+      {
+        "row": 0,
+        "id": 1616,
+        "original_audio_sha256": "4e661e3d857e1fc982cbdd3642de80e02704144183c50a4913d98f4652dddcc9",
+        "gender": 0,
+        "samples": 168960,
+        "wave": "00_source.wav"
+      },
+      {
+        "row": 1,
+        "id": 1648,
+        "original_audio_sha256": "90f4ab01258b2cc1004c2eb2323d87e9cd22e2ca9997b4b4bd2bea26a1dbb4ce",
+        "gender": 0,
+        "samples": 74880,
+        "wave": "01_source.wav"
+      },
+      {
+        "row": 2,
+        "id": 1631,
+        "original_audio_sha256": "e056e29675619e6d2aba59cc274453cae78302d5ae510e056cad4aa69df470bd",
+        "gender": 0,
+        "samples": 246720,
+        "wave": "02_source.wav"
+      },
+      {
+        "row": 3,
+        "id": 1525,
+        "original_audio_sha256": "09a64c22dbafe056a76d5f38cd36722a27a6a0588ceb7cf25b467c6680c23059",
+        "gender": 1,
+        "samples": 395520,
+        "wave": "03_source.wav"
+      },
+      {
+        "row": 4,
+        "id": 1527,
+        "original_audio_sha256": "7f9900bcfa06edde1db072ad3760c6e9ea50671ca67cb4b3ed6607be8edbbc61",
+        "gender": 0,
+        "samples": 365760,
+        "wave": "04_source.wav"
+      },
+      {
+        "row": 5,
+        "id": 1623,
+        "original_audio_sha256": "22754684381b77e93725eb5a80e337ce42d12a5dd140563a5b9bdffb7c83da88",
+        "gender": 0,
+        "samples": 276480,
+        "wave": "05_source.wav"
+      },
+      {
+        "row": 6,
+        "id": 1550,
+        "original_audio_sha256": "b52a9fa4671d0c2bc288e23910f3133ab94d3d778c3179a13cc0e328e96a6fef",
+        "gender": 1,
+        "samples": 231360,
+        "wave": "06_source.wav"
+      },
+      {
+        "row": 7,
+        "id": 1537,
+        "original_audio_sha256": "c6884068b9eead236f077663ff9a2ab72a8af3f4f4beea7e7f38749a03317fec",
+        "gender": 0,
+        "samples": 192960,
+        "wave": "07_source.wav"
+      },
+      {
+        "row": 8,
+        "id": 1563,
+        "original_audio_sha256": "70d95bc8fddcd0f77978dbf54ce5ace113d60ff4fa44117b37d454bfcd2f14e0",
+        "gender": 0,
+        "samples": 238080,
+        "wave": "08_source.wav"
+      },
+      {
+        "row": 9,
+        "id": 1577,
+        "original_audio_sha256": "23f4bf18d5e629c6bf0bba6ad9ec784b19b27b65fce2b8ee32cd2bd281f57073",
+        "gender": 0,
+        "samples": 119040,
+        "wave": "09_source.wav"
+      },
+      {
+        "row": 10,
+        "id": 1586,
+        "original_audio_sha256": "a3bb5d8d37e9ed4281bd7d242a88ed6980fd6e48c324d24486647063a499e492",
+        "gender": 1,
+        "samples": 233280,
+        "wave": "10_source.wav"
+      },
+      {
+        "row": 11,
+        "id": 1564,
+        "original_audio_sha256": "a0d36c72f7adaf194d793100aa3ff85dc2d168647d583f0e106f4ae8fc97418a",
+        "gender": 1,
+        "samples": 225600,
+        "wave": "11_source.wav"
+      },
+      {
+        "row": 12,
+        "id": 1594,
+        "original_audio_sha256": "f7c6c0cf9365ce72b63d3d281ba1c74883c5eb775b8e53820e5c903703a8a08f",
+        "gender": 0,
+        "samples": 240000,
+        "wave": "12_source.wav"
+      },
+      {
+        "row": 13,
+        "id": 1574,
+        "original_audio_sha256": "5f58b8e56a654b797aff4a30e96364dfa583b5cccebe0405e61e8304e2d5a988",
+        "gender": 0,
+        "samples": 222720,
+        "wave": "13_source.wav"
+      },
+      {
+        "row": 14,
+        "id": 1605,
+        "original_audio_sha256": "eee1bc32b891307686805a6f0f9e5e53743e7099254f8ff84fa3e2500e5812b0",
+        "gender": 0,
+        "samples": 235200,
+        "wave": "14_source.wav"
+      },
+      {
+        "row": 15,
+        "id": 1519,
+        "original_audio_sha256": "97c5a7736a93dcc56a3053d827903b1710cf322f416fd84f9fc2f34e1659d368",
+        "gender": 1,
+        "samples": 176640,
+        "wave": "15_source.wav"
+      },
+      {
+        "row": 16,
+        "id": 1595,
+        "original_audio_sha256": "96dcacee96fc75942684d63fb99b9760f2448a0a9542f413b54d034515bb9253",
+        "gender": 0,
+        "samples": 229440,
+        "wave": "16_source.wav"
+      },
+      {
+        "row": 17,
+        "id": 1530,
+        "original_audio_sha256": "81439d852543b599a8fe81581585233047d3b08292c5a80d8deef497114757e3",
+        "gender": 1,
+        "samples": 124800,
+        "wave": "17_source.wav"
+      },
+      {
+        "row": 18,
+        "id": 1543,
+        "original_audio_sha256": "fbcb8eb4659447878fe6c0838aa9c46c8c15afa0399592a63780bfe328f0b217",
+        "gender": 1,
+        "samples": 134400,
+        "wave": "18_source.wav"
+      },
+      {
+        "row": 20,
+        "id": 1639,
+        "original_audio_sha256": "4ddfbd4d2af235426b3a74f0a380db4de867da928c466d213cc43078e76fae2c",
+        "gender": 1,
+        "samples": 181440,
+        "wave": "19_source.wav"
+      },
+      {
+        "row": 22,
+        "id": 1532,
+        "original_audio_sha256": "ae2bd8e242bf31a7573a644105420a4d776101a42160607565e398ffea3dd606",
+        "gender": 1,
+        "samples": 258240,
+        "wave": "20_source.wav"
+      },
+      {
+        "row": 24,
+        "id": 1658,
+        "original_audio_sha256": "de844f2bd91bd6f283d0378489fef5913bcae21fded837967d16718886715305",
+        "gender": 1,
+        "samples": 152640,
+        "wave": "21_source.wav"
+      },
+      {
+        "row": 25,
+        "id": 1514,
+        "original_audio_sha256": "99ca1a61532c1335097f642f7a1b3c51db91685de015b04d4b16e8b4e934f482",
+        "gender": 1,
+        "samples": 203520,
+        "wave": "22_source.wav"
+      },
+      {
+        "row": 26,
+        "id": 1624,
+        "original_audio_sha256": "d6c383d86a6e25848586a471f8f27351345b34251b743f1a6cf230d6586a6cfa",
+        "gender": 1,
+        "samples": 126720,
+        "wave": "23_source.wav"
+      }
+    ]
+  },
+  "test": {
+    "repository": "google/fleurs",
+    "dataset_url": "https://huggingface.co/datasets/google/fleurs",
+    "license": "CC BY 4.0",
+    "authors": "The FLEURS authors (Conneau et al.)",
+    "revision": "168de341b3db6859a9bac1c50a2ef5e3b47647e0",
+    "source_file": "ko_kr/test/0000.parquet",
+    "split": "ko_kr test",
+    "selection": "In original row order, first 12 records per published gender class with distinct sentence IDs and 1\u201330 s audio. Selected without codec output.",
+    "sample_rate": 16000,
+    "conversion": "Source PCM decoded to float WAV with original amplitude and sample count.",
+    "rows": [
+      {
+        "row": 0,
+        "id": 1883,
+        "original_audio_sha256": "e6bc095e55046de927d7c937f036f96ebb506570648ad9ae7c6576febfc4746a",
+        "gender": 1,
+        "samples": 199680,
+        "wave": "00_source.wav"
+      },
+      {
+        "row": 1,
+        "id": 1929,
+        "original_audio_sha256": "a5a400dda19a17f0ceb0c4a2542387ae376e3f0518ba0f9769564402df55affd",
+        "gender": 1,
+        "samples": 172800,
+        "wave": "01_source.wav"
+      },
+      {
+        "row": 2,
+        "id": 1701,
+        "original_audio_sha256": "989020dedbda7fa529b0b4e876f236e79b25a2915d093e23de94c8456e72b7b4",
+        "gender": 1,
+        "samples": 143040,
+        "wave": "02_source.wav"
+      },
+      {
+        "row": 3,
+        "id": 2000,
+        "original_audio_sha256": "3f9cef47c3ab213f3d35a47b18751915cd25d59dcf8e6d4a53733bd92c478bca",
+        "gender": 0,
+        "samples": 200640,
+        "wave": "03_source.wav"
+      },
+      {
+        "row": 4,
+        "id": 1801,
+        "original_audio_sha256": "459b5666b2d4e54055d9d28463522f2f0f8ccb14fea27c0e1d1a5fe450377754",
+        "gender": 1,
+        "samples": 193920,
+        "wave": "04_source.wav"
+      },
+      {
+        "row": 5,
+        "id": 1662,
+        "original_audio_sha256": "6cc9c1cb9637a448663ac2979a8541cfb255a9da99cb951c25717d33a02b8b9e",
+        "gender": 1,
+        "samples": 158400,
+        "wave": "05_source.wav"
+      },
+      {
+        "row": 6,
+        "id": 1705,
+        "original_audio_sha256": "767df963734516f0586c3ac953729415b5ffdec51743526bfa897eb8d145b7c9",
+        "gender": 0,
+        "samples": 217920,
+        "wave": "06_source.wav"
+      },
+      {
+        "row": 7,
+        "id": 1959,
+        "original_audio_sha256": "61ed57382352c83a8a0f1799854237e00204df6c3e1c37f93d8231d0a07738d4",
+        "gender": 0,
+        "samples": 112320,
+        "wave": "07_source.wav"
+      },
+      {
+        "row": 8,
+        "id": 1715,
+        "original_audio_sha256": "dbeef9262611e3b6a4ffa3688f05d71b0a2eb11410f0f5b72855ba23567782fe",
+        "gender": 0,
+        "samples": 302400,
+        "wave": "08_source.wav"
+      },
+      {
+        "row": 9,
+        "id": 1907,
+        "original_audio_sha256": "1a1cdbd21cf2c41cc7bc500bd7d8b93fad990b9c11fc87c9d5462014c0ed70e2",
+        "gender": 0,
+        "samples": 76800,
+        "wave": "09_source.wav"
+      },
+      {
+        "row": 10,
+        "id": 1850,
+        "original_audio_sha256": "e9a95d4bb0f58bfc06d066df5dc283976021ab6f824befea16ee05b39814fc08",
+        "gender": 0,
+        "samples": 283200,
+        "wave": "10_source.wav"
+      },
+      {
+        "row": 11,
+        "id": 1702,
+        "original_audio_sha256": "d77b1378452f6c1d849a21be577c261c14ea27983d8c86bd3d1c7ec3619864d4",
+        "gender": 0,
+        "samples": 199680,
+        "wave": "11_source.wav"
+      },
+      {
+        "row": 12,
+        "id": 1826,
+        "original_audio_sha256": "4b061678509d6f52f3d30d954ddb5b7077f55bad65b184d50a56c53fe6373c34",
+        "gender": 1,
+        "samples": 141120,
+        "wave": "12_source.wav"
+      },
+      {
+        "row": 13,
+        "id": 1743,
+        "original_audio_sha256": "84e63e6c94a9bb08dc1962399d0e30ee99522364492d9294be3ef0ecc052c51b",
+        "gender": 0,
+        "samples": 358080,
+        "wave": "13_source.wav"
+      },
+      {
+        "row": 14,
+        "id": 1993,
+        "original_audio_sha256": "19007734e07ecc8176bd8f767208bb573e3c4ed1856267c3953c8e90d04225ed",
+        "gender": 0,
+        "samples": 216960,
+        "wave": "14_source.wav"
+      },
+      {
+        "row": 15,
+        "id": 1829,
+        "original_audio_sha256": "15e1f29935b24e29739bfcebdf927ddfc7ec5fd2a48c022a0696f0086f4d4973",
+        "gender": 1,
+        "samples": 179520,
+        "wave": "15_source.wav"
+      },
+      {
+        "row": 16,
+        "id": 1992,
+        "original_audio_sha256": "ef13e2b646212c56943e9e410f0a1a6a1f5f528ace6670bebbfaeb763c90c2b2",
+        "gender": 0,
+        "samples": 213120,
+        "wave": "16_source.wav"
+      },
+      {
+        "row": 17,
+        "id": 1742,
+        "original_audio_sha256": "468da776f7640d894001d2795fd764629d0113dbf8384bd1d74ca31b281fb0d1",
+        "gender": 1,
+        "samples": 165120,
+        "wave": "17_source.wav"
+      },
+      {
+        "row": 19,
+        "id": 1849,
+        "original_audio_sha256": "27974d430f29309c0421a84dec4bf152d8460543d08794e67cc4fcc1956f65f5",
+        "gender": 0,
+        "samples": 212160,
+        "wave": "18_source.wav"
+      },
+      {
+        "row": 20,
+        "id": 1709,
+        "original_audio_sha256": "56322acc2a79964edc3ab5be17d661ac42b6b4f6d4ffdce80d22204df3168fe9",
+        "gender": 0,
+        "samples": 149760,
+        "wave": "19_source.wav"
+      },
+      {
+        "row": 22,
+        "id": 1674,
+        "original_audio_sha256": "32edf138b41fe9475085ee516f54aa4432968d113721401ec9763b3f55122d17",
+        "gender": 1,
+        "samples": 166080,
+        "wave": "20_source.wav"
+      },
+      {
+        "row": 33,
+        "id": 1804,
+        "original_audio_sha256": "48b4c2d06135a2f9a609f52e258c0ebefbbeb86ca3a9174e9e712aafe5d9268b",
+        "gender": 1,
+        "samples": 201600,
+        "wave": "21_source.wav"
+      },
+      {
+        "row": 35,
+        "id": 1666,
+        "original_audio_sha256": "21b846dbc1a9262e40cd3e09f95cb10802f63196a25c9c70b8c83db4c0d3c8f3",
+        "gender": 1,
+        "samples": 159360,
+        "wave": "22_source.wav"
+      },
+      {
+        "row": 38,
+        "id": 1776,
+        "original_audio_sha256": "2ac823b039169dc78408f58a760973cc885eb8a0c779b2ab3ffd8e7539215b26",
+        "gender": 1,
+        "samples": 190080,
+        "wave": "23_source.wav"
+      }
+    ]
+  },
+  "additional": {
+    "repository": "google/fleurs",
+    "dataset_url": "https://huggingface.co/datasets/google/fleurs",
+    "license": "CC BY 4.0",
+    "authors": "The FLEURS authors (Conneau et al.)",
+    "revision": "168de341b3db6859a9bac1c50a2ef5e3b47647e0",
+    "source_file": "ko_kr/test/0000.parquet",
+    "split": "ko_kr test",
+    "sample_rate": 16000,
+    "conversion": "Source PCM decoded to float WAV with original amplitude and sample count.",
+    "selection": "Take the next twelve distinct prompts per published gender group, excluding previous panels and the entire model pool.",
+    "previous_panel_recordings": 48,
+    "excluded_pool_recordings": 384,
+    "rows": [
+      {
+        "row": 21,
+        "id": 1845,
+        "original_audio_sha256": "5182fa5dea8b8648f403ac72ae3c27419750f02815f74c60ff4bee4b2c076f7d",
+        "gender": 0,
+        "samples": 219840,
+        "wave": "00_source.wav"
+      },
+      {
+        "row": 23,
+        "id": 1765,
+        "original_audio_sha256": "c2c33f602e02092f3e9d1246811147861d6fa55feeb962f3f1b835f47f47de10",
+        "gender": 0,
+        "samples": 245760,
+        "wave": "01_source.wav"
+      },
+      {
+        "row": 24,
+        "id": 1677,
+        "original_audio_sha256": "9e939037d4860f86fcdf6a6fad3e4fbd6fc3296a08100f6ca6edf807dda1e73a",
+        "gender": 0,
+        "samples": 74880,
+        "wave": "02_source.wav"
+      },
+      {
+        "row": 26,
+        "id": 1716,
+        "original_audio_sha256": "69a5c4f77a07ef540858b4daf97dd258c827300221809292d387af183b1e428b",
+        "gender": 0,
+        "samples": 384960,
+        "wave": "03_source.wav"
+      },
+      {
+        "row": 27,
+        "id": 1757,
+        "original_audio_sha256": "b7597a2d650474f8e4623498f8e1ecc04a8e8c7de3ae918985a72fa57ae72f8c",
+        "gender": 0,
+        "samples": 237120,
+        "wave": "04_source.wav"
+      },
+      {
+        "row": 28,
+        "id": 1708,
+        "original_audio_sha256": "e75f4c240908c754d8dadaf66dadebb25a02ab6c833a7824c509870a2c13a239",
+        "gender": 0,
+        "samples": 280320,
+        "wave": "05_source.wav"
+      },
+      {
+        "row": 29,
+        "id": 1771,
+        "original_audio_sha256": "ae1a498484997dbcb110df126854f13926df2ec04c36fe6ceea2640a3ac508db",
+        "gender": 0,
+        "samples": 217920,
+        "wave": "06_source.wav"
+      },
+      {
+        "row": 30,
+        "id": 1996,
+        "original_audio_sha256": "318b0809eea82fa0d1bf6b818bbc63cc90c879d3db152c41dd3be015aebbfb36",
+        "gender": 0,
+        "samples": 330240,
+        "wave": "07_source.wav"
+      },
+      {
+        "row": 31,
+        "id": 1910,
+        "original_audio_sha256": "6e3d4c92195821dc1dd0b0eed5017d82fe9c2cfd3b63cb0999b1d4c307712a57",
+        "gender": 0,
+        "samples": 117120,
+        "wave": "08_source.wav"
+      },
+      {
+        "row": 32,
+        "id": 1894,
+        "original_audio_sha256": "b557ff680e8845175c8fe64f51a535bb172dd801bc6f184b6d474236c8cc9bf7",
+        "gender": 0,
+        "samples": 183360,
+        "wave": "09_source.wav"
+      },
+      {
+        "row": 34,
+        "id": 1697,
+        "original_audio_sha256": "bd730c41b559a9689be439d1c79c6f27dcc71e5cdd58eafa08e6372beaf9ee7d",
+        "gender": 0,
+        "samples": 202560,
+        "wave": "10_source.wav"
+      },
+      {
+        "row": 37,
+        "id": 2005,
+        "original_audio_sha256": "936edc8491d97c6365629a35b45c6bb949358ffe056268dc7e4421ffdd6e2812",
+        "gender": 0,
+        "samples": 74880,
+        "wave": "11_source.wav"
+      },
+      {
+        "row": 41,
+        "id": 1673,
+        "original_audio_sha256": "17a474b20fb7f8511185de3c5f50317e2d0f940bcd68c79a1d3470e22ec92779",
+        "gender": 1,
+        "samples": 202560,
+        "wave": "12_source.wav"
+      },
+      {
+        "row": 42,
+        "id": 1695,
+        "original_audio_sha256": "be8d389cdea9d6e299c9798c631eaabe7499980fb2f0fb976be0729e1b7bba6c",
+        "gender": 1,
+        "samples": 250560,
+        "wave": "13_source.wav"
+      },
+      {
+        "row": 44,
+        "id": 1862,
+        "original_audio_sha256": "ec1ba2bdd5f5c184d885a94ff422ad8b08d5949c75b4a98f9ad695217e7fb585",
+        "gender": 1,
+        "samples": 236160,
+        "wave": "14_source.wav"
+      },
+      {
+        "row": 47,
+        "id": 1879,
+        "original_audio_sha256": "269374f021cbde806f82561c743eaeac88c7f84c557b275e03113d2b6b57b660",
+        "gender": 1,
+        "samples": 158400,
+        "wave": "15_source.wav"
+      },
+      {
+        "row": 48,
+        "id": 1964,
+        "original_audio_sha256": "e7f279c8687ea5cbf3d70e6cc249717c46ef4c3484df8a58e0c377522a670fc4",
+        "gender": 1,
+        "samples": 221760,
+        "wave": "16_source.wav"
+      },
+      {
+        "row": 55,
+        "id": 1934,
+        "original_audio_sha256": "882fb868fdc147100b13264076b668abcc825be63b9efc00bd5b4da51be94c90",
+        "gender": 1,
+        "samples": 163200,
+        "wave": "17_source.wav"
+      },
+      {
+        "row": 61,
+        "id": 1682,
+        "original_audio_sha256": "4facd42b6682939101b3ff7e4aff0de3e8d8588ff1155186c754f04e7641882a",
+        "gender": 1,
+        "samples": 152640,
+        "wave": "18_source.wav"
+      },
+      {
+        "row": 62,
+        "id": 1696,
+        "original_audio_sha256": "3c407c9380c3c25a2e70a26bc91780d2717fc91ec48784ad9ff1133636dd89b0",
+        "gender": 1,
+        "samples": 176640,
+        "wave": "19_source.wav"
+      },
+      {
+        "row": 67,
+        "id": 1727,
+        "original_audio_sha256": "a3e4c9b5d397af1ce76744c026258791781a49b99bb3e9ccff8959ee595874fd",
+        "gender": 1,
+        "samples": 164160,
+        "wave": "20_source.wav"
+      },
+      {
+        "row": 69,
+        "id": 1868,
+        "original_audio_sha256": "ab7aec8ed1ccc6654ec94f77cca1aab0eec81cddbdf0a3bb24a325b2655de9f3",
+        "gender": 1,
+        "samples": 223680,
+        "wave": "21_source.wav"
+      },
+      {
+        "row": 76,
+        "id": 1822,
+        "original_audio_sha256": "077f0270b8d411bde01e4512e25f4143aa465b3886ea560192e39efa6cebadbb",
+        "gender": 1,
+        "samples": 193920,
+        "wave": "22_source.wav"
+      },
+      {
+        "row": 80,
+        "id": 1863,
+        "original_audio_sha256": "7f09a8d2a74f04247f37a5198e582206448593fc7ded443f1d7d6c8ae0f0ea0f",
+        "gender": 1,
+        "samples": 216000,
+        "wave": "23_source.wav"
+      }
+    ]
+  }
+}

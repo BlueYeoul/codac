@@ -1,0 +1,161 @@
+{
+  "fleurs_korean_test24": {
+    "raw_whisper_small_cer_pct": 5.14,
+    "auto": {
+      "n": 24,
+      "token_hz": 31.67,
+      "wire_kbps": 32.44,
+      "estoi": 0.8518,
+      "pesq_wb": 2.952,
+      "snr_db": 5.91,
+      "level_db": 0.39,
+      "pitch_pct": 98.33,
+      "dur_acc_pct": 100.0,
+      "male_pitch_pct": 96.73,
+      "fem_pitch_pct": 99.63,
+      "whisper_small_cer_pct": 6.88
+    },
+    "37.5hz": {
+      "n": 24,
+      "token_hz": 37.51,
+      "wire_kbps": 38.42,
+      "estoi": 0.8616,
+      "pesq_wb": 3.133,
+      "snr_db": 6.08,
+      "level_db": 0.39,
+      "pitch_pct": 98.65,
+      "dur_acc_pct": 100.0,
+      "male_pitch_pct": 97.36,
+      "fem_pitch_pct": 99.72,
+      "whisper_small_cer_pct": 6.51
+    },
+    "12.5hz": {
+      "n": 24,
+      "token_hz": 12.53,
+      "wire_kbps": 12.84,
+      "estoi": 0.7832,
+      "pesq_wb": 2.472,
+      "snr_db": 4.24,
+      "level_db": 0.69,
+      "pitch_pct": 95.73,
+      "dur_acc_pct": 100.0,
+      "male_pitch_pct": 91.45,
+      "fem_pitch_pct": 99.23,
+      "whisper_small_cer_pct": 9.36
+    }
+  },
+  "fleurs_korean_additional24": {
+    "raw_whisper_small_cer_pct": 10.72,
+    "auto": {
+      "n": 24,
+      "token_hz": 30.82,
+      "wire_kbps": 31.57,
+      "estoi": 0.8604,
+      "pesq_wb": 3.032,
+      "snr_db": 6.62,
+      "level_db": -0.08,
+      "pitch_pct": 98.73,
+      "dur_acc_pct": 100.0,
+      "male_pitch_pct": 97.88,
+      "fem_pitch_pct": 99.28,
+      "whisper_small_cer_pct": 10.13
+    },
+    "37.5hz": {
+      "n": 24,
+      "token_hz": 37.51,
+      "wire_kbps": 38.42,
+      "estoi": 0.871,
+      "pesq_wb": 3.179,
+      "snr_db": 7.21,
+      "level_db": -0.12,
+      "pitch_pct": 98.9,
+      "dur_acc_pct": 100.0,
+      "male_pitch_pct": 98.26,
+      "fem_pitch_pct": 99.3,
+      "whisper_small_cer_pct": 10.13
+    }
+  },
+  "librispeech_test_clean64": {
+    "n": 64,
+    "raw_whisper_small_wer_pct": 3.5,
+    "raw_whisper_small_cer_pct": 1.58,
+    "auto": {
+      "n": 64,
+      "token_hz": 34.03,
+      "wire_kbps": 34.86,
+      "estoi": 0.8751,
+      "pesq_wb": 2.688,
+      "snr_db": 3.72,
+      "level_db": 0.56,
+      "pitch_pct": 96.77,
+      "dur_acc_pct": 99.994,
+      "whisper_small_wer_pct": 4.23,
+      "whisper_small_cer_pct": 2.12
+    },
+    "50hz": {
+      "n": 64,
+      "token_hz": 50.05,
+      "wire_kbps": 51.26,
+      "estoi": 0.9039,
+      "pesq_wb": 3.06,
+      "snr_db": 4.94,
+      "level_db": 0.48,
+      "pitch_pct": 97.9,
+      "dur_acc_pct": 100.0
+    },
+    "37.5hz": {
+      "n": 64,
+      "token_hz": 37.55,
+      "wire_kbps": 38.47,
+      "estoi": 0.8845,
+      "pesq_wb": 2.778,
+      "snr_db": 4.03,
+      "level_db": 0.52,
+      "pitch_pct": 97.29,
+      "dur_acc_pct": 99.995
+    },
+    "12.5hz": {
+      "n": 64,
+      "token_hz": 12.56,
+      "wire_kbps": 12.88,
+      "estoi": 0.8219,
+      "pesq_wb": 2.178,
+      "snr_db": 2.12,
+      "level_db": 0.89,
+      "pitch_pct": 92.85,
+      "dur_acc_pct": 100.0,
+      "whisper_small_wer_pct": 5.18,
+      "whisper_small_cer_pct": 2.33
+    }
+  },
+  "frame_priority_control_additional24_37_5hz": {
+    "trained": {
+      "n": 24,
+      "token_hz": 37.51,
+      "wire_kbps": 38.42,
+      "estoi": 0.871,
+      "pesq_wb": 3.179,
+      "snr_db": 7.21,
+      "level_db": -0.12,
+      "pitch_pct": 98.9,
+      "dur_acc_pct": 100.0,
+      "male_pitch_pct": 98.26,
+      "fem_pitch_pct": 99.3
+    },
+    "equalized": {
+      "n": 24,
+      "token_hz": 37.51,
+      "wire_kbps": 38.42,
+      "estoi": 0.8704,
+      "pesq_wb": 3.132,
+      "snr_db": 7.08,
+      "level_db": -0.12,
+      "pitch_pct": 98.88,
+      "dur_acc_pct": 100.0,
+      "male_pitch_pct": 98.22,
+      "fem_pitch_pct": 99.3
+    },
+    "delta_estoi": 0.0006,
+    "delta_pesq": 0.047
+  }
+}

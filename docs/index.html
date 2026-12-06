@@ -200,6 +200,12 @@
           <div class="column has-text-centered" style="padding-top: 0.8rem;">
             <div class="publication-links">
               <span class="link-block">
+                <a href="https://github.com/BlueYeoul/codac" class="button is-normal is-rounded is-dark">
+                  <span class="icon"><i class="fab fa-github"></i></span>
+                  <span>Code &amp; Weights</span>
+                </a>
+              </span>
+              <span class="link-block">
                 <a href="#method" class="button is-normal is-rounded is-dark">
                   <span class="icon"><i class="fas fa-compress-alt"></i></span>
                   <span>Compression Method</span>
@@ -811,7 +817,11 @@
   <div class="container is-max-desktop">
     <h2 class="title is-3 has-text-centered">5. Usage &amp; Citation</h2>
     <div class="content">
-      <pre class="code-block"><code># Automatic variable-rate compression (V4I bitstream, 0 duration bytes)
+      <p>Start in the <a href="https://github.com/BlueYeoul/codac#try-the-released-model">repository root</a> with uv installed. The download script verifies the <a href="https://github.com/BlueYeoul/codac/releases/tag/v4-step34000">step 34,000 checkpoint</a>.</p>
+      <pre class="code-block"><code>uv sync --locked
+bash scripts/download_checkpoint.sh
+
+# Automatic variable-rate compression (V4I bitstream, 0 duration bytes)
 uv run python -m v4_codec encode input.wav compressed.v4i \
   --checkpoint v4_codec/runs/neural_adaptive_clean_dac_v4/monitor/step34000/deployment.pt
 

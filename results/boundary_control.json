@@ -1,0 +1,64 @@
+{
+  "checkpoint": "v4_codec/runs/neural_adaptive_clean_dac_v4/monitor/step34000/deployment.pt",
+  "step": 34000,
+  "count": 24,
+  "target_hz": null,
+  "comparison": "Learned minus uniform timing after re-encoding the exact source at the same token count and recording level. Spectral flux is compared within each recording and 3 dB bin.",
+  "summary": {
+    "estoi": {
+      "mean": 0.06303783151856528,
+      "n": 24,
+      "improved": 24,
+      "interval": [
+        0.049819158880303686,
+        0.07755488942789836
+      ]
+    },
+    "snr_db": {
+      "mean": 2.789645745108525,
+      "n": 24,
+      "improved": 24,
+      "interval": [
+        2.409829265406976,
+        3.16156978427122
+      ]
+    },
+    "pesq_wb": {
+      "mean": 0.544676681359609,
+      "n": 24,
+      "improved": 23,
+      "interval": [
+        0.4185549760858218,
+        0.6648357624808947
+      ]
+    },
+    "higher_minus_lower_flux_hz": {
+      "mean": -0.24808851877848306,
+      "n": 24,
+      "improved": 9,
+      "interval": [
+        -1.202745044231415,
+        0.7383275071779886
+      ]
+    },
+    "duration_histogram": [
+      7526,
+      0,
+      0,
+      1969
+    ],
+    "natural_levels_hz": {
+      "quiet": 16.054697036743164,
+      "active": 42.33577806299383,
+      "active_minus_quiet": {
+        "mean": 26.281081026250664,
+        "n": 22,
+        "improved": 21,
+        "interval": [
+          20.71046531200409,
+          30.02920496897264
+        ]
+      }
+    }
+  }
+}

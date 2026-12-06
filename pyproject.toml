@@ -1,0 +1,26 @@
+[project]
+name = "codac"
+version = "0.1.0"
+requires-python = ">=3.13, <3.15"
+dependencies = [
+    "numpy>=2",
+    "pesq>=0.0.4",
+    "pystoi>=0.4.1",
+    "soundfile>=0.13",
+    "torch==2.15.0",
+    "torchaudio==2.11.1",
+]
+
+[project.optional-dependencies]
+asr = [
+    "transformers==5.22.1",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
+]
+
+[tool.ruff]
+line-length = 110
